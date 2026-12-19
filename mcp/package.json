@@ -1,0 +1,12 @@
+{
+  "name": "director-k-mcp",
+  "version": "1.0.0",
+  "description": "Director K Studio MCP server — cinematic agent tools on the official open-source MCP SDK",
+  "type": "module",
+  "bin": { "director-k-mcp": "server.mjs" },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Director K Studio — AI Filmmaking Suite</title>
+<style>
+:root{--bg:#000;--card:#141414;--card2:#1b1b1b;--line:#262626;--muted:#9a9a9a;--lime:#c8f31d;--pink:#ff2e7e;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;padding:12px 20px;background:rgba(0,0,0,.9);backdrop-filter:blur(14px);border-bottom:1px solid #161616}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;white-space:nowrap}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:var(--lime);color:#000;display:grid;place-items:center;font-size:17px}
+.logo small{display:block;font-size:9px;letter-spacing:.32em;color:var(--muted)}
+.nav{display:flex;gap:18px;font-size:15px;color:#cfcfcf;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav button{white-space:nowrap;padding:4px 0;color:#cfcfcf;font-size:15px}.nav button.active{color:#fff;font-weight:700}.nav button:hover{color:#fff}
+.top-actions{margin-left:auto;display:flex;gap:10px;align-items:center}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.cta{background:var(--lime);color:#000;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:750;white-space:nowrap}
+main{max-width:1560px;margin:0 auto;padding:18px 20px 100px}
+.view{display:none}.view.active{display:block;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.hero-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.hero-card{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9.4;cursor:pointer;border:1px solid #1c1c1c;width:100%;text-align:left}
+.art{position:absolute;inset:0;transition:transform .6s}.hero-card:hover .art,.rail-card:hover .art{transform:scale(1.05)}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.6))}
+.art-a{background:radial-gradient(120% 130% at 78% 8%,#ffd98a,#e2703a 26%,#5b1e4d 55%,#12071f)}
+.art-b{background:radial-gradient(110% 120% at 18% 0%,#7df0ff,#1c6dd9 34%,#0a1e4a 68%,#030812)}
+.art-c{background:radial-gradient(120% 130% at 85% 90%,#ff2e7e,#7a1030 38%,#1c0512 72%,#000)}
+.g1{background:linear-gradient(135deg,#3a1c71,#d76d77 55%,#ffaf7b)}.g2{background:linear-gradient(135deg,#0f2027,#203a43 55%,#2c5364)}
+.g3{background:linear-gradient(135deg,#134e5e,#71b280)}.g4{background:linear-gradient(135deg,#41295a,#2f0743)}
+.g5{background:linear-gradient(135deg,#8e2de2,#4a00e0)}.g6{background:linear-gradient(135deg,#f7971e,#ffd200)}
+.g7{background:linear-gradient(135deg,#11998e,#38ef7d)}.g8{background:linear-gradient(135deg,#fc4a1a,#f7b733)}
+.big{position:absolute;left:18px;bottom:16px;z-index:2;font-size:clamp(22px,2.4vw,34px);font-weight:900;text-transform:uppercase;line-height:1.02}
+.big em{font-style:normal;color:var(--lime)}
+.hero-cap{font-weight:800;text-transform:uppercase;font-size:15px;margin:12px 2px 26px}
+.promo-grid{display:grid;grid-template-columns:1.55fr 2.2fr;gap:18px;margin-bottom:30px}
+.promo{border-radius:var(--r);padding:34px 30px;text-align:center;background:radial-gradient(130% 160% at 50% 115%,#ff2e7e,#8f1140 42%,#2a0716 78%,#16040d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:300px}
+.promo .offer{background:rgba(0,0,0,.45);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}.promo .offer b{color:var(--pink)}
+.promo h2{font-size:clamp(26px,3vw,40px);font-weight:900;text-transform:uppercase;line-height:1.08}.promo h2 em{font-style:normal;color:var(--lime)}
+.promo p{color:#f3c9da;font-size:15px}
+.model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.model-card{background:var(--card);border:1px solid #1e1e1e;border-radius:16px;padding:20px;position:relative;text-align:left;width:100%;transition:.25s}
+.model-card:hover{background:var(--card2);transform:translateY(-2px)}
+.model-card .icon{width:42px;height:42px;border-radius:12px;background:#242424;display:grid;place-items:center;font-size:19px;margin-bottom:30px}
+.model-card h3{font-size:17.5px;margin-bottom:5px}.model-card p{color:var(--muted);font-size:14px;line-height:1.4}
+.model-card .kind{color:#777;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px}
+.badge{position:absolute;top:16px;right:16px;background:var(--lime);color:#000;font-size:12px;font-weight:800;border-radius:7px;padding:3px 8px}
+.badge.blue{background:#39b6ff;color:#fff}.badge.pink{background:var(--pink);color:#fff}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:36px 0 16px;gap:14px}
+.section-head h2{font-size:clamp(20px,2.4vw,30px);font-weight:900;text-transform:uppercase}
+.section-head span{color:var(--muted);font-size:14px}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.rail-card{border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/10;cursor:pointer;border:1px solid #1c1c1c;width:100%;text-align:left}
+.rail-card .label{position:absolute;left:14px;bottom:12px;z-index:2;font-weight:800;font-size:14px;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.rail-card .dur{position:absolute;right:12px;bottom:12px;z-index:2;background:rgba(0,0,0,.6);border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700}
+.studio{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+.panel{background:#0d0d0d;border:1px solid #1c1c1c;border-radius:20px;padding:16px;position:sticky;top:76px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{padding:9px 14px;border-radius:11px;font-size:14.5px;font-weight:650;color:#bdbdbd}
+.tabs button.active{background:#232323;color:#fff}
+.model-hero{border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/8.2;margin-bottom:12px}
+.mh-text{position:absolute;left:16px;bottom:14px;z-index:2}.mh-text b{color:var(--lime);font-size:20px;font-weight:900;text-transform:uppercase}
+.mh-text p{font-size:13.5px;margin-top:3px}
+.select-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid #202020;border-radius:14px;padding:13px 15px;width:100%;text-align:left;margin-bottom:12px}
+.select-row .icon{width:36px;height:36px;border-radius:10px;background:#262626;display:grid;place-items:center;flex:none}
+.select-row small{display:block;color:var(--muted);font-size:12px}.select-row b{font-size:15.5px}.select-row .chev{margin-left:auto;color:var(--muted)}
+select.select-row{appearance:none;color:#fff;font-size:15px;font-weight:650}
+.seg{display:flex;background:var(--card);border-radius:13px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:10px;border-radius:10px;font-size:14.5px;font-weight:650;color:#bdbdbd}.seg button.active{background:#2a2a2a;color:#fff}
+.dropzone{border:1.6px dashed #333;border-radius:16px;padding:24px 16px;text-align:center;position:relative;margin-bottom:12px}
+.dropzone:hover{border-color:var(--lime)}
+.dropzone .icons{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.dropzone .icons span{width:40px;height:40px;border-radius:50%;background:#222;display:grid;place-items:center}
+.dropzone p{color:var(--muted);font-size:13.5px;margin-top:4px}
+.dropzone .opt{position:absolute;top:12px;right:14px;color:#777;font-size:12px;background:#1c1c1c;padding:3px 9px;border-radius:7px}
+.dropzone img{max-width:100%;border-radius:12px;max-height:170px;object-fit:cover}
+.field{background:var(--card);border:1px solid #202020;border-radius:16px;padding:15px;margin-bottom:12px}
+.field label{font-size:14.5px;font-weight:700;display:block;margin-bottom:8px}
+.field textarea,.field input[type=text]{width:100%;background:none;border:0;outline:0;color:#fff;font-size:15px;line-height:1.5;font-family:inherit}
+.field textarea{resize:vertical;min-height:72px}.field ::placeholder{color:#6f6f6f}
+.field input[type=range]{width:100%;accent-color:var(--lime)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{border:1px solid #2a2a2a;background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;color:#d8d8d8}
+.chips button.active{background:var(--lime);color:#000;border-color:var(--lime)}
+.settings{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.settings.four{grid-template-columns:repeat(4,1fr)}
+.settings button{background:var(--card);border:1px solid #202020;border-radius:13px;padding:10px 4px;font-size:13px;font-weight:700}
+.settings button small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.generate{width:100%;background:var(--lime);color:#000;border-radius:15px;padding:17px;font-size:17px;font-weight:850}
+.generate:disabled{opacity:.55}
+.hint{color:#777;font-size:12.5px;text-align:center;margin-top:10px;line-height:1.5}
+.canvas{background:#0a0a0a;border:1px solid #191919;border-radius:20px;padding:26px;min-height:560px}
+.canvas h2.big2{font-size:clamp(24px,3.2vw,40px);font-weight:900;text-transform:uppercase;text-align:center;margin:26px 0 10px}
+.canvas .sub{text-align:center;color:var(--muted);margin-bottom:28px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--card);border:1px solid #1f1f1f;border-radius:18px;padding:22px}
+.step .thumb{border-radius:14px;aspect-ratio:16/10;position:relative;overflow:hidden;margin-bottom:18px}
+.step .num{width:30px;height:30px;border:1.6px solid #444;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;margin-bottom:13px}
+.step h3{font-size:18px;margin-bottom:7px}.step p{color:var(--muted);font-size:14.5px;line-height:1.5}
+.frame{border-radius:18px;overflow:hidden;position:relative;aspect-ratio:16/9;border:1px solid #222;margin-top:24px}
+.frame .art{animation:kb 9s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.14) translate(-1.6%,1.2%)}}
+.frame .meta{position:absolute;left:16px;bottom:14px;z-index:2;font-size:13.5px;font-weight:700;text-shadow:0 2px 10px #000}
+.progress{height:6px;background:#222;border-radius:99px;overflow:hidden;margin-top:16px}.progress i{display:block;height:100%;width:0;background:var(--lime);transition:width .35s}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.project{border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/10;border:1px solid #1f1f1f;width:100%;text-align:left}
+.project img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p-meta{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88))}
+.p-meta b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-meta span{color:#bbb;font-size:12.5px}
+.empty{border:1.6px dashed #2c2c2c;border-radius:16px;padding:42px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+.wave{display:flex;align-items:center;gap:3px;height:74px;margin:18px 0}
+.wave i{flex:1;background:#333;border-radius:3px;min-height:6px}
+.wave.playing i{background:var(--lime);animation:wv .7s ease-in-out infinite alternate}
+@keyframes wv{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+.list{display:grid;gap:12px}
+.list-card{background:var(--card);border:1px solid #1f1f1f;border-radius:16px;padding:18px;display:flex;gap:16px;align-items:center;text-align:left;width:100%}
+.list-card .icon{width:46px;height:46px;border-radius:13px;background:#242424;display:grid;place-items:center;font-size:20px;flex:none}
+.list-card h3{font-size:16.5px;margin-bottom:3px}.list-card p{color:var(--muted);font-size:14px;line-height:1.45}
+.list-card .go{margin-left:auto;color:var(--lime);font-weight:800;white-space:nowrap}
+code.block{display:block;background:#0d0d0d;border:1px solid #222;border-radius:14px;padding:18px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:#d7f79a}
+.search{width:100%;background:var(--card);border:1px solid #262626;border-radius:14px;padding:15px 18px;color:#fff;font-size:16px;outline:0;margin-bottom:16px;font-family:inherit}
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.score{font-size:15px;color:var(--muted)}.score b{color:var(--lime);font-size:22px}
+footer{border-top:1px solid #181818;padding:32px 20px;display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;max-width:1560px;margin:0 auto}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#1e1e1e;border:1px solid #333;border-radius:13px;padding:13px 20px;font-size:14.5px;font-weight:650;opacity:0;pointer-events:none;transition:.35s;z-index:90;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.bottom-nav{display:none}
+@media(max-width:1020px){
+ .hero-row,.promo-grid,.studio,.steps,.vote-grid{grid-template-columns:1fr}
+ .model-grid,.rail,.projects{grid-template-columns:repeat(2,1fr)}
+ .panel{position:static}.nav{display:none}.hide-m{display:none}
+ .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(10,10,10,.95);backdrop-filter:blur(14px);border-top:1px solid #1e1e1e;padding:10px 4px calc(10px + env(safe-area-inset-bottom))}
+ .bottom-nav button{flex:1;text-align:center;font-size:11px;font-weight:650;color:#a8a8a8}
+ .bottom-nav button span{display:block;font-size:19px;margin-bottom:2px}
+ .bottom-nav button.active{color:var(--lime)}
+}
+</style><style>
+.film-head{padding:34px 0 8px}.film-head h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;
+ font-size:clamp(44px,7vw,92px);line-height:1.02;letter-spacing:.01em;text-transform:uppercase}
+.film-head p{color:var(--muted);font-size:19px;margin-top:16px}
+.workspace{border:1px solid var(--line);border-radius:22px;background:#0a0a12;overflow:hidden;margin-top:26px}
+.ws-top{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ws-top .proj{font-family:ui-monospace,Menlo,monospace;font-size:17px}.ws-top .proj b{color:#a78bfa}
+.ws-top .crumb{color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.ws-top .pct{color:var(--muted);font-family:ui-monospace,Menlo,monospace;margin-left:auto}
+.ws-body{display:grid;grid-template-columns:190px 1fr 250px;min-height:640px}
+.ws-rail{border-right:1px solid var(--line);padding:18px 0;display:flex;flex-direction:column}
+.ws-rail button{text-align:left;background:none;border:0;color:#c9c9d4;font-size:16px;
+ font-family:ui-monospace,Menlo,monospace;padding:13px 24px;cursor:pointer}
+.ws-rail button:hover{color:#fff}.ws-rail button.active{color:#fff;background:rgba(167,139,250,.14);
+ box-shadow:inset 3px 0 0 #a78bfa}
+.ws-main{padding:22px;background:radial-gradient(120% 90% at 50% 0%,#1d1836 0%,#0d0b1c 60%,#090812 100%)}
+.ws-meta{font-family:ui-monospace,Menlo,monospace;color:#b9b4d6;letter-spacing:.14em;font-size:14px;
+ display:flex;gap:26px;flex-wrap:wrap;margin-bottom:18px}
+.preview-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14);
+ background:#000;aspect-ratio:16/10}
+.preview-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.play-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;
+ border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;
+ font-size:30px;cursor:pointer;backdrop-filter:blur(4px)}
+.shot-strip{display:flex;gap:10px;margin-top:20px;overflow-x:auto;padding-bottom:6px}
+.shot-strip button{flex:0 0 54px;height:104px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+ background:linear-gradient(180deg,#3b3566,#17142e);color:#cfc9ee;font-family:ui-monospace,monospace;
+ cursor:pointer;position:relative}
+.shot-strip button span{position:absolute;bottom:8px;left:0;right:0}
+.shot-strip button.active{border-color:#a78bfa;box-shadow:0 0 0 1px #a78bfa}
+.ws-inspector{border-left:1px solid var(--line);padding:22px;font-family:ui-monospace,Menlo,monospace}
+.ws-inspector h3{font-size:24px;letter-spacing:.06em;margin-bottom:18px}
+.ws-inspector label{display:block;color:var(--muted);letter-spacing:.18em;font-size:12px;margin:20px 0 8px}
+.ws-inspector select,.ws-inspector input[type=text],.ws-inspector textarea{width:100%;background:#10101c;
+ border:1px solid var(--line);color:#fff;border-radius:10px;padding:13px;font-family:inherit;font-size:15px}
+.ws-inspector input[type=range]{width:100%;accent-color:#a78bfa}
+.module-panel{margin-top:22px}
+.module-panel .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.module-panel input[type=text]{flex:1;min-width:180px;background:#10101c;border:1px solid var(--line);
+ color:#fff;border-radius:12px;padding:13px 15px;font-size:15px}
+.timeline{display:flex;gap:8px;overflow-x:auto;padding:14px;background:#0d0d18;border:1px solid var(--line);border-radius:14px}
+.timeline .clip{flex:0 0 auto;background:linear-gradient(180deg,#4c3f8f,#241d4d);border:1px solid #7c6bd6;
+ border-radius:10px;padding:12px;color:#fff;font-family:ui-monospace,monospace;font-size:13px;min-width:120px}
+.timeline .clip button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:6px;
+ padding:3px 8px;cursor:pointer;margin-right:4px}
+@media(max-width:980px){.ws-body{grid-template-columns:1fr}
+ .ws-rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ .ws-rail button{white-space:nowrap;padding:10px 14px;border-radius:10px}
+ .ws-rail button.active{box-shadow:none}
+ .ws-inspector{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head><body>
+<header class="topbar">
+ <button class="logo" data-view="home"><span class="mark">✳</span><span style="text-align:left">DIRECTOR K<small>STUDIO</small></span></button>
+ <nav class="nav" id="mainNav"></nav>
+ <div class="top-actions">
+  <button class="pill hide-m" id="creditsBtn">✦ <b id="balance">500</b> credits</button>
+  <button class="pill hide-m" data-view="more"><span style="color:var(--pink)">◆</span> Pricing</button>
+  <button class="cta" data-view="video">Get started</button>
+ </div>
+</header>
+<main>
+<!-- HOME -->
+<section class="view active" id="view-home">
+ <div class="hero-row">
+  <div><button class="hero-card" data-goto-prompt="A lone warrior in monsoon rain, neon Chennai street, slow push in"><div class="art art-a"></div><div class="big">Cinema<br><em>Studio</em></div></button><div class="hero-cap">Cinema Studio: Direct your scene</div></div>
+  <div><button class="hero-card" data-view="image"><div class="art art-b"></div><div class="big">Image<br><em>Studio</em></div></button><div class="hero-cap">Soul Cinema: Stills like film frames</div></div>
+  <div><button class="hero-card" data-view="audio"><div class="art art-c"></div><div class="big">Audio<br><em>Studio</em></div></button><div class="hero-cap">Seed Audio: Voices for your film</div></div>
+ </div>
+ <div class="promo-grid">
+  <div class="promo"><div class="offer"><b>◆ Creator launch</b> <span id="countdown"></span></div>
+   <h2>Every model<br><em>one studio</em><br>your film</h2>
+   <p>All Higgsfield-catalog models listed inside. Demo rendering now, provider API next.</p>
+   <button class="cta" data-view="more">See all models</button></div>
+  <div class="model-grid" id="homeModels"></div>
+ </div>
+ <div class="section-head"><h2>Camera moves</h2><span>Tap one to load it in Video studio</span></div>
+ <div class="rail" id="presetRail"></div>
+ <div class="section-head"><h2>My projects</h2><span>Everything you generate, saved here</span></div>
+ <div class="projects" id="homeProjects"></div>
+</section>
+
+<!-- IMAGE -->
+<section class="view" id="view-image">
+ <div class="section-head"><h2>Image studio</h2><span>Create · Edit · Upscale · Inpaint</span></div>
+ <div class="studio">
+  <div class="panel">
+   <div class="tabs" id="imgTabs"><button class="active">Create image</button><button>Edit image</button><button>Upscale</button><button>Inpaint</button></div>
+   <div class="model-hero"><div class="art art-b"></div><div class="mh-text"><b id="imgMh">Nano Banana 3</b><p>Describe a scene, character, mood or style</p></div></div>
+   <label style="font-size:12px;color:var(--muted);font-weight:700">MODEL</label>
+   <select class="select-row" id="imgModel"></select>
+   <div class="dropzone" id="imgDrop"><span class="opt">Optional</span><div id="imgDz"><div class="icons"><span>▧</span></div><b>Reference image</b><p>Tap to add a starting image</p></div><input type="file" id="imgFile" accept="image/*" hidden></div>
+   <div class="field"><label>Prompt</label><textarea id="imgPrompt" placeholder="Describe the scene you imagine…"></textarea></div>
+   <div class="chips" id="imgStyles"></div>
+   <div class="settings" id="imgSettings"></div>
+   <button class="generate" id="imgGenerate">Generate ✦ <span id="imgCost">12</span></button>
+   <p class="hint">Demo renders a real downloadable PNG from your prompt. Provider models connect via API.</p>
+  </div>
+  <div class="canvas">
+   <h2 class="big2">Start creating</h2><p class="sub">Your generated stills appear here</p>
+   <div class="projects" id="imgResults"><div class="empty">No images yet. Describe a scene and hit Generate.</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- VIDEO -->
+<section class="view" id="view-video">
+ <div class="section-head"><h2>Video studio</h2><span>Create · Edit · Effects</span></div>
+ <div class="studio">
+  <div class="panel">
+   <div class="tabs" id="vidTabs"><button class="active">Create video</button><button>Edit video</button><button>Effects</button></div>
+   <div class="model-hero"><div class="art art-a"></div><div class="mh-text"><b id="vidMh">Seedance 2.5</b><p id="vidMhDesc">Create cinematic videos up to 30 seconds</p></div></div>
+   <label style="font-size:12px;color:var(--muted);font-weight:700">MODEL</label>
+   <select class="select-row" id="vidModel"></select>
+   <div class="seg" id="refSeg"><button class="active">References</button><button>Extend Video</button></div>
+   <div class="dropzone" id="vidDrop"><span class="opt">Optional</span><div id="vidDz"><div class="icons"><span>▧</span><span>▶</span><span>♪</span></div><b>References</b><p>Image · Video · Audio — tap to add a frame</p></div><input type="file" id="vidFile" accept="image/*" hidden></div>
+   <div class="field"><label>Prompt</label><textarea id="vidPrompt" placeholder="Describe the scene in natural language. Mention your character using @"></textarea></div>
+   <div class="field"><label>Character</label><input type="text" id="character" placeholder="@hero — name or description"></div>
+   <div class="chips" id="cameraChips"></div>
+   <div class="settings" id="vidSettings"></div>
+   <button class="generate" id="vidGenerate">Generate ✦ <span id="vidCost">80</span></button>
+   <p class="hint">Demo preview renders instantly. Real video connects via provider API.</p>
+  </div>
+  <div class="canvas">
+   <h2 class="big2">Make your AI video in three steps</h2><p class="sub">From references to a finished video</p>
+   <div class="steps">
+    <div class="step"><div class="thumb"><div class="art g1"></div></div><div class="num">1</div><h3>Add references</h3><p>Drop media, then tag it in your prompt with @.</p></div>
+    <div class="step"><div class="thumb"><div class="art g2"></div></div><div class="num">2</div><h3>Prompt and adjust</h3><p>Describe the scene, pick a camera move, dial in settings.</p></div>
+    <div class="step"><div class="thumb"><div class="art g5"></div></div><div class="num">3</div><h3>Generate and export</h3><p>Download the best take, or tweak and rerun.</p></div>
+   </div>
+   <div id="vidResult" hidden><div class="frame"><div class="art" id="vidArt"></div><div class="meta" id="vidMeta"></div></div>
+   <div class="progress"><i id="vidBar"></i></div></div>
+  </div>
+ </div>
+</section>
+
+
+<!-- FILM STUDIO -->
+<section class="view" id="view-film">
+ <div class="film-head">
+  <h1>Your entire<br>film, in<br>one studio.</h1>
+  <p>Everything you need. Nothing you don't.</p>
+ </div>
+ <div class="workspace">
+  <div class="ws-top">
+   <span class="proj"><b>✦</b> <span id="filmName">My Film Project</span></span>
+   <span class="crumb">/ <span id="filmCrumb">Script</span></span>
+   <span class="pct" id="filmPct">100%</span>
+   <button class="pill" id="filmExport">⬇ Export</button>
+  </div>
+  <div class="ws-body">
+   <nav class="ws-rail" id="filmRail"></nav>
+   <div class="ws-main">
+    <div class="ws-meta"><span>▦ SCRIPT</span><span>24 FPS</span><span>· 4K</span><span>PREVIEW</span><span>AI CINEMA</span></div>
+    <div class="preview-wrap">
+     <canvas id="filmCanvas" width="1280" height="800"></canvas>
+     <button class="play-btn" id="filmPlay">▶</button>
+    </div>
+    <div class="shot-strip" id="filmStrip"></div>
+    <div class="module-panel" id="filmPanel"></div>
+   </div>
+   <aside class="ws-inspector">
+    <h3 id="inspTitle">SHOT 01</h3>
+    <label>PROMPT</label>
+    <textarea id="inspPrompt" rows="3"></textarea>
+    <label>STRENGTH <span id="inspStrengthVal" style="color:#a78bfa">0.85</span></label>
+    <input type="range" id="inspStrength" min="0" max="1" step="0.01" value="0.85">
+    <label>CAMERA · MOTION</label>
+    <select id="inspMotion"></select>
+    <label>LIGHTING</label>
+    <select id="inspLighting"></select>
+    <label>ASPECT · RATIO</label>
+    <select id="inspRatio"></select>
+    <label>MODEL</label>
+    <select id="inspModel"></select>
+    <label>DURATION (SEC)</label>
+    <input type="text" id="inspDuration" value="5">
+    <button class="generate" id="inspShoot" style="margin-top:24px">Shoot this shot ✦ 80</button>
+    <button class="pill" id="inspAdd" style="width:100%;margin-top:10px">+ Add shot</button>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<!-- AUDIO -->
+<section class="view" id="view-audio">
+ <div class="section-head"><h2>Audio studio</h2><span>Text to Speech · Voice Change · Translate</span></div>
+ <div class="studio">
+  <div class="panel">
+   <div class="tabs" id="audTabs"><button class="active" data-mode="tts">Text to Speech</button><button data-mode="change">Voice Change</button><button data-mode="translate">Translate</button></div>
+   <div class="dropzone" id="audDrop"><span class="opt">Optional</span><div><div class="icons"><span>♪</span></div><b>Upload media</b><p>Up to 3 voices / audios or image</p></div></div>
+   <div class="field"><label>Script</label><textarea id="audScript" placeholder="Write exactly what the voice will read out loud.">Vanakkam. I am Director K. This is my cinema, and every frame tells my story.</textarea></div>
+   <label style="font-size:12px;color:var(--muted);font-weight:700">MODEL</label>
+   <select class="select-row" id="audModel"></select>
+   <label style="font-size:12px;color:var(--muted);font-weight:700">VOICE</label>
+   <select class="select-row" id="audVoice"></select>
+   <div class="field"><label>Speed <span id="speedVal" style="color:var(--lime)">1.0×</span></label><input type="range" id="audSpeed" min="0.5" max="1.8" step="0.1" value="1"></div>
+   <div class="field"><label>Pitch <span id="pitchVal" style="color:var(--lime)">1.0</span></label><input type="range" id="audPitch" min="0.4" max="1.8" step="0.1" value="1"></div>
+   <div class="settings four" id="audSettings"></div>
+   <button class="generate" id="audGenerate">Generate ✦ <span id="audCost">15</span></button>
+   <p class="hint">Demo uses your device's real voice engine, so it actually speaks. Provider voices connect via API.</p>
+  </div>
+  <div class="canvas">
+   <h2 class="big2">Turn text into speech</h2><p class="sub">Lifelike speech from any script — ready for your projects</p>
+   <div class="wave" id="wave"></div>
+   <div style="display:flex;gap:10px;justify-content:center">
+     <button class="pill" id="audPlay">▶ Play</button>
+     <button class="pill" id="audStop">■ Stop</button>
+   </div>
+   <div class="section-head"><h2 style="font-size:20px">History</h2></div>
+   <div class="list" id="audHistory"><div class="empty">Generated voice lines will appear here.</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- MCP -->
+<section class="view" id="view-mcp">
+ <div class="section-head"><h2>MCP</h2><span>Generate inside your favourite AI tools</span></div>
+ <div class="tabs" id="mcpTabs"></div>
+ <div class="canvas" style="min-height:auto">
+  <h2 class="big2" id="mcpTitle">Director K MCP for Claude</h2>
+  <p class="sub" id="mcpDesc">Generate images and videos without leaving your chat.</p>
+  <code class="block" id="mcpCode"></code>
+  <div style="text-align:center;margin-top:20px"><button class="cta" id="mcpCopy">Copy config</button></div>
+  <p class="hint">Real open-source MCP server (official MCP TypeScript SDK, MIT) — 7 tools tested: list_models, camera_presets, plan_film, enhance_prompt, storyboard_frame, supercomputer_queue, voice_script.</p>
+ </div>
+</section>
+
+<!-- AGENTIC -->
+<section class="view" id="view-agentic">
+ <div class="section-head"><h2>Cinematic Agent</h2><span>Director · DOP · Editor · Sound · Producer</span></div>
+ <div class="canvas" style="min-height:auto;margin-bottom:18px">
+  <h2 class="big2">Describe the film. Your crew builds it.</h2>
+  <p class="sub">One prompt becomes a workflow: script, shots, voice, edit.</p>
+  <div class="field" style="max-width:760px;margin:0 auto 14px"><label>Your brief</label>
+  <textarea id="agentBrief" placeholder="A 30-second Tamil devotional reel: Shiva temple at dawn, drone shot, powerful voiceover…"></textarea></div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+   <button class="cta" id="agentRun" style="padding:15px 34px;font-size:16px">Run cinematic agent ✦ 50</button>
+   <button class="pill" id="agentExport" hidden>⬇ Export shot list</button>
+   <button class="pill" id="agentVoice" hidden>♪ Hear voiceover</button></div>
+  <div class="list" id="agentSteps" style="max-width:860px;margin:24px auto 0"></div>
+  <div class="projects" id="agentBoard" style="margin-top:20px"></div>
+ </div>
+ <div class="rail" id="agentRail"></div>
+</section>
+
+
+<!-- SUPERCOMPUTER -->
+<section class="view" id="view-super">
+ <div class="section-head"><h2>Supercomputer</h2><span>GPU render farm · queue · live logs</span></div>
+ <div class="model-grid" id="gpuGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px"></div>
+ <div class="studio">
+  <div class="panel" style="position:static">
+   <div class="field"><label>Render job</label><input type="text" id="jobName" value="Shiva temple dawn — 6 shots"></div>
+   <div class="settings four" id="jobSettings"></div>
+   <button class="generate" id="jobRun">Submit to supercomputer ✦ 50</button>
+   <p class="hint">Demo farm in your browser. Real GPUs connect via provider API.</p>
+  </div>
+  <div class="canvas" style="min-height:auto">
+   <div class="section-head" style="margin-top:0"><h2 style="font-size:20px">Queue</h2><span id="queueStat"></span></div>
+   <div class="list" id="jobList"></div>
+   <div class="section-head"><h2 style="font-size:20px">Live log</h2></div>
+   <code class="block" id="jobLog" style="max-height:220px;overflow:auto">supercomputer ready · 8 nodes online</code>
+  </div>
+ </div>
+</section>
+
+<!-- STUDIOS -->
+<section class="view" id="view-studios">
+ <div class="section-head"><h2>Studios</h2><span>Every specialised studio, one tap away</span></div>
+ <div class="model-grid" id="studioGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="view" id="view-community">
+ <div class="section-head"><h2>Community</h2><span>Discovery · Creators · Projects · Originals</span></div>
+ <div class="tabs" id="commTabs"><button class="active">Discovery</button><button>Creators</button><button>Projects</button><button>Originals</button></div>
+ <div class="projects" id="commGrid"></div>
+</section>
+
+<!-- CONTESTS -->
+<section class="view" id="view-contests">
+ <div class="section-head"><h2>Contests</h2><span>Submit your film, win big</span></div>
+ <div class="promo" style="margin-bottom:20px"><div class="offer"><b>◆ Live contest</b> <span id="contestClock"></span></div>
+  <h2>Runtime Sakuga<br><em>$200,000</em></h2><p>Make the most cinematic AI short. Judged on story, camera and sound.</p></div>
+ <div class="studio">
+  <div class="panel" style="position:static">
+   <div class="field"><label>Your name</label><input type="text" id="contestName" placeholder="Director K"></div>
+   <div class="field"><label>Film title</label><input type="text" id="contestTitle" placeholder="Alibi — Director's Cut"></div>
+   <div class="field"><label>Logline</label><textarea id="contestLog" placeholder="One line that sells your film…"></textarea></div>
+   <button class="generate" id="contestSubmit">Submit entry</button>
+  </div>
+  <div class="canvas" style="min-height:auto"><div class="section-head" style="margin-top:0"><h2 style="font-size:20px">Entries</h2></div>
+   <div class="list" id="contestList"></div></div>
+ </div>
+</section>
+
+<!-- ARENA -->
+<section class="view" id="view-arena">
+ <div class="section-head"><h2>Arena</h2><span>Same prompt. Two models. You judge.</span></div>
+ <div class="field" style="max-width:820px"><label>Battle prompt</label>
+ <input type="text" id="arenaPrompt" value="A temple gopuram at sunrise, mist, drone orbit, cinematic"></div>
+ <div class="vote-grid" id="arenaGrid"></div>
+ <div class="section-head"><h2 style="font-size:20px">Leaderboard</h2><button class="pill" id="arenaNext">Next battle →</button></div>
+ <div class="list" id="arenaBoard"></div>
+</section>
+
+<!-- LEARN -->
+<section class="view" id="view-learn">
+ <div class="section-head"><h2>Learn</h2><span>Academy · Guides · Creators Hub</span></div>
+ <div class="canvas" style="min-height:auto;margin-bottom:18px">
+  <h2 class="big2">Director's path</h2><p class="sub" id="learnProgress"></p>
+  <div class="progress" style="max-width:640px;margin:0 auto"><i id="learnBar"></i></div>
+ </div>
+ <div class="list" id="learnList"></div>
+</section>
+
+<!-- MORE / MODELS / PRICING -->
+<section class="view" id="view-more">
+ <div class="section-head"><h2>All models</h2><span id="modelCount"></span></div>
+ <input class="search" id="modelSearch" placeholder="Search models… Seedance, Nano Banana, Eleven…">
+ <div class="chips" id="modelFilters"></div>
+ <div class="model-grid" id="allModels" style="grid-template-columns:repeat(4,1fr)"></div>
+ <div class="section-head"><h2>Pricing</h2><span>Demo plans — no payment taken</span></div>
+ <div class="model-grid" id="plans"></div>
+ <div class="section-head"><h2>Plugins</h2><span>Create inside your editing tools</span></div>
+ <div class="list" id="plugins"></div>
+</section>
+</main>
+<footer><span>✳ DIRECTOR K STUDIO</span><span>Made for stories worth telling.</span>
+<span style="margin-left:auto">Model names from the public Higgsfield catalog · Demo rendering · Provider API next</span></footer>
+<nav class="bottom-nav" id="bottomNav"></nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={_m:{},get(k,d){try{const v=store.get('getItem')(k);return v===null?(k in this._m?this._m[k]:d):v}catch(e){return k in this._m?this._m[k]:d}},
+ set(k,v){this._m[k]=String(v);try{store.get('setItem')(k,v)}catch(e){}}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2700)};
+const esc=s=>String(s).replace(/</g,'&lt;');
+let balance=Number(store.get('dk3Credits')||500);
+let projects=JSON.parse(store.get('dk3Projects')||'[]');
+function renderBalance(){$('#balance').textContent=balance;store.set('dk3Credits',balance)}
+function spend(cost){if(balance<cost){toast('Not enough credits — tap credits to refill');return false}balance-=cost;renderBalance();return true}
+$('#creditsBtn').onclick=()=>{balance+=500;renderBalance();toast('500 demo credits added · balance '+balance)};
+renderBalance();
+
+/* ---- Full model catalog (public Higgsfield nav, 2026-12-20) ---- */
+const MODELS=[
+ {name:'Seedance 2.5',kind:'video',desc:'The most advanced video model',badge:'4K',blue:1,cost:80,icon:'▦'},
+ {name:'Muse Video 2.0',kind:'video',desc:'The newest video model',badge:'New',cost:75,icon:'∞'},
+ {name:'Kling 4.5 Preview',kind:'video',desc:"Kling's latest video model",badge:'New',cost:70,icon:'◎'},
+ {name:'HappyWan',kind:'video',desc:'Videos up to 45 seconds',badge:'4K',blue:1,cost:65,icon:'✦'},
+ {name:'Higgsfield Isekai',kind:'video',desc:'Enter any animation world',cost:60,icon:'✳'},
+ {name:'Genjutsu',kind:'video',desc:'Recreate trends with one tap',cost:55,icon:'◉'},
+ {name:'Nano Banana 3',kind:'image',desc:"Google's next-gen flagship image model",badge:'New',cost:12,icon:'G'},
+ {name:'Nano Banana 2.1',kind:'image',desc:'Fast, sharp, top-rated stills',badge:'Top',cost:10,icon:'◐'},
+ {name:'Muse Image 2.0',kind:'image',desc:'Meta flagship image model',badge:'New',cost:12,icon:'∞'},
+ {name:'Higgsfield Soul 2.0',kind:'image',desc:'Character-first image generation',cost:14,icon:'✳'},
+ {name:'Higgsfield Soul Cinema',kind:'image',desc:'Cinematic stills and mood frames',cost:14,icon:'▣'},
+ {name:'Nano Banana Pro Inpaint',kind:'image',desc:'Edit and inpaint any region',cost:11,icon:'✎'},
+ {name:'Seed Audio 1.5',kind:'audio',desc:'Newest lifelike voice model',badge:'New',cost:15,icon:'♪'},
+ {name:'Seed Audio 1.0',kind:'audio',desc:'Reliable text-to-speech voices',cost:12,icon:'♪'},
+ {name:'Eleven v4',kind:'audio',desc:'Expressive premium voices',cost:18,icon:'♫'},
+ {name:'Eleven v4 Turbo',kind:'audio',desc:'Fast premium voice generation',cost:14,icon:'♫'},
+ {name:'Qwen Audio 3.0',kind:'audio',desc:'Multilingual speech model',cost:12,icon:'♬'},
+ {name:'MiniMax Speech 2.8 HD',kind:'audio',desc:'HD speech with emotion control',cost:16,icon:'♩'},
+ {name:'Seed Speech',kind:'audio',desc:'Natural conversational speech',cost:10,icon:'♪'}];
+const byKind=k=>MODELS.filter(m=>m.kind===k);
+function modelCard(m){return `<button class="model-card" data-model="${esc(m.name)}">${m.badge?`<span class="badge${m.blue?' blue':''}">${m.badge}</span>`:''}<div class="icon">${m.icon}</div><div class="kind">${m.kind} model</div><h3>${esc(m.name)}</h3><p>${esc(m.desc)}</p><p style="margin-top:10px;color:var(--lime);font-weight:750">✦ ${m.cost} credits</p></button>`}
+function openModel(name){const m=MODELS.find(x=>x.name===name);if(!m)return;
+ if(m.kind==='video'){$('#vidModel').value=name;syncVidModel();show('video')}
+ if(m.kind==='image'){$('#imgModel').value=name;syncImgModel();show('image')}
+ if(m.kind==='audio'){$('#audModel').value=name;syncAudModel();show('audio')}
+ toast(name+' loaded in '+m.kind+' studio')}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-model]');if(c)openModel(c.dataset.model)});
+
+/* ---- Navigation ---- */
+const VIEWS=[['home','Home'],['image','Image'],['video','Video'],['film','Film Studio'],['audio','Audio'],['mcp','MCP'],['agentic','Cinematic Agent'],['super','Supercomputer'],['studios','Studios'],['community','Community'],['contests','Contests'],['arena','Arena'],['learn','Learn'],['more','More']];
+$('#mainNav').innerHTML=VIEWS.map(v=>`<button data-view="${v[0]}">${v[1]}</button>`).join('');
+$('#bottomNav').innerHTML=[['home','⌂','Home'],['image','▧','Image'],['video','▶','Video'],['audio','♪','Audio'],['more','▦','Models']]
+ .map(v=>`<button data-view="${v[0]}"><span>${v[1]}</span>${v[2]}</button>`).join('');
+function show(name){$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+ $$('#mainNav button,#bottomNav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ location.hash=name;window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)});
+show((location.hash||'#home').slice(1).split('?')[0] in Object.fromEntries(VIEWS)?(location.hash||'#home').slice(1):'home');
+
+/* ---- Home ---- */
+$('#homeModels').innerHTML=MODELS.slice(0,6).map(modelCard).join('');
+const presets=[['Slow push in','g1'],['Orbit','g2'],['Tracking shot','g3'],['Crane up','g4'],['Handheld','g5'],['Crash zoom','g6'],['Drone flyover','g7'],['Static frame','g8']];
+let camera='Slow push in';
+$('#presetRail').innerHTML=presets.slice(0,4).map(p=>`<button class="rail-card" data-camera="${p[0]}"><div class="art ${p[1]}"></div><span class="label">${p[0]}</span></button>`).join('');
+$('#cameraChips').innerHTML=presets.map(p=>`<button data-camera="${p[0]}" class="${p[0]===camera?'active':''}">${p[0]}</button>`).join('');
+function setCamera(c){camera=c;$$('#cameraChips button').forEach(b=>b.classList.toggle('active',b.dataset.camera===c))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-camera]');if(b){setCamera(b.dataset.camera);show('video');toast('Camera: '+camera)}
+ const h=e.target.closest('[data-goto-prompt]');if(h){$('#vidPrompt').value=h.dataset.gotoPrompt;show('video');toast('Prompt loaded — hit Generate')}});
+function renderProjects(){const box=$('#homeProjects');
+ if(!projects.length){box.innerHTML='<div class="empty">Your projects will appear here. Generate an image, video or voice line.</div>';return}
+ box.innerHTML=projects.slice(0,9).map(p=>`<div class="project">${p.img?`<img src="${p.img}" alt="">`:`<div class="art ${p.art||'g1'}"></div>`}<div class="p-meta"><b>${esc(p.prompt)}</b><span>${esc(p.kind)} · ${esc(p.model)}</span></div></div>`).join('')}
+function saveProject(p){projects.unshift(p);projects=projects.slice(0,30);try{store.set('dk3Projects',JSON.stringify(projects))}catch(e){projects=projects.slice(0,8);try{store.set('dk3Projects',JSON.stringify(projects))}catch(e2){}}renderProjects()}
+renderProjects();
+const endT=Date.now()+1000*60*60*52;
+function tick(){let s=Math.max(0,Math.floor((endT-Date.now())/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+ const t=`${String(d).padStart(2,'0')}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(ss).padStart(2,'0')}s`;
+ $('#countdown').textContent=t;$('#contestClock').textContent=t}
+tick();setInterval(tick,1000);
+
+/* ---- Settings helper ---- */
+function settings(el,defs){const state={};defs.forEach(d=>state[d[0]]=d[1]);
+ function render(){el.innerHTML=defs.map(d=>`<button data-k="${d[0]}"><small>${d[0]}</small>${state[d[0]]}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=defs.find(x=>x[0]===b.dataset.k);state[d[0]]=d[2][(d[2].indexOf(state[d[0]])+1)%d[2].length];render()})}
+ render();return state}
+
+/* ---- Image studio ---- */
+$('#imgModel').innerHTML=byKind('image').map(m=>`<option>${esc(m.name)}</option>`).join('');
+function syncImgModel(){const m=MODELS.find(x=>x.name===$('#imgModel').value);$('#imgMh').textContent=m.name;$('#imgCost').textContent=m.cost}
+$('#imgModel').onchange=syncImgModel;syncImgModel();
+const imgState=settings($('#imgSettings'),[['Ratio','3:4',['3:4','1:1','16:9','9:16','4:5']],['Size','1K',['1K','2K','4K']],['Quality','Medium',['Medium','High','Ultra']],['Format','PNG',['PNG','JPG']],['Batch','1/4',['1/4','2/4','4/4']]]);
+const styles=['Cinematic','Anime','Photoreal','Devotional','Neon','Vintage film','Watercolour','3D render'];
+let imgStyle='Cinematic';
+$('#imgStyles').innerHTML=styles.map(s=>`<button class="${s===imgStyle?'active':''}">${s}</button>`).join('');
+$$('#imgStyles button').forEach(b=>b.onclick=()=>{imgStyle=b.textContent;$$('#imgStyles button').forEach(x=>x.classList.toggle('active',x===b))});
+$$('#imgTabs button').forEach(b=>b.onclick=()=>{$$('#imgTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');toast(b.textContent+' mode')});
+function dropPreview(dropId,fileId,innerId){const dz=$(dropId),fi=$(fileId);dz.onclick=()=>fi.click();
+ fi.onchange=()=>{if(!fi.files[0])return;const r=new FileReader();r.onload=()=>{$(innerId).innerHTML=`<img src="${r.result}" alt="Reference"><p style="margin-top:10px">Reference added · tap to replace</p>`;toast('Reference added')};r.readAsDataURL(fi.files[0])}}
+dropPreview('#imgDrop','#imgFile','#imgDz');dropPreview('#vidDrop','#vidFile','#vidDz');
+function drawArt(prompt,style,ratio){const dims={'3:4':[768,1024],'1:1':[900,900],'16:9':[1280,720],'9:16':[720,1280],'4:5':[864,1080]};
+ const[w,h]=dims[ratio]||[900,900];const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ let seed=0;for(const ch of prompt+style)seed=(seed*31+ch.charCodeAt(0))>>>0;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const hues={Cinematic:28,Anime:200,Photoreal:150,Devotional:42,Neon:300,'Vintage film':36,Watercolour:190,'3D render':260};
+ const hue=(hues[style]||28)+rnd()*40-20;
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,`hsl(${hue},85%,62%)`);g.addColorStop(.55,`hsl(${(hue+70)%360},80%,34%)`);g.addColorStop(1,`hsl(${(hue+140)%360},85%,10%)`);
+ x.fillStyle=g;x.fillRect(0,0,w,h);
+ const sun=x.createRadialGradient(w*(.25+rnd()*.5),h*.3,10,w*.5,h*.35,w*.75);
+ sun.addColorStop(0,'rgba(255,240,200,.95)');sun.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=sun;x.fillRect(0,0,w,h);
+ x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.moveTo(0,h);
+ for(let i=0;i<=8;i++)x.lineTo(w*i/8,h*(.62+rnd()*.24));x.lineTo(w,h);x.fill();
+ x.fillStyle='rgba(0,0,0,.8)';const bx=w*(.35+rnd()*.3),bw=w*.16,bh=h*.3;
+ x.fillRect(bx,h-bh,bw,bh);x.beginPath();x.moveTo(bx-bw*.15,h-bh);x.lineTo(bx+bw/2,h-bh-h*.13);x.lineTo(bx+bw*1.15,h-bh);x.fill();
+ x.fillStyle='rgba(255,255,255,.9)';x.font=`800 ${Math.round(w*.032)}px sans-serif`;
+ x.fillText(style.toUpperCase()+' · DIRECTOR K',w*.05,h*.94);
+ return c}
+let imgResults=[];
+$('#imgGenerate').onclick=()=>{const prompt=$('#imgPrompt').value.trim();if(!prompt){$('#imgPrompt').focus();toast('Describe the scene first');return}
+ const m=MODELS.find(x=>x.name===$('#imgModel').value);if(!spend(m.cost))return;
+ const n=parseInt(imgState.Batch);const box=$('#imgResults');if(!imgResults.length)box.innerHTML='';
+ let thumb='';
+ for(let i=0;i<n;i++){const cv=drawArt(prompt+' '+i,imgStyle,imgState.Ratio);
+  cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+  const tc=document.createElement('canvas');tc.width=320;tc.height=Math.round(320*cv.height/cv.width);
+  tc.getContext('2d').drawImage(cv,0,0,tc.width,tc.height);thumb=tc.toDataURL('image/jpeg',.72);
+  const d=document.createElement('div');d.className='project';d.append(cv);
+  const meta=document.createElement('div');meta.className='p-meta';
+  meta.innerHTML=`<b>${esc(prompt)}</b><span>${esc(m.name)} · ${imgStyle} · ${imgState.Ratio} · tap to download</span>`;
+  d.append(meta);
+  d.onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.9);a.download='director-k-image.jpg';a.click();toast('Image downloaded')};
+  box.prepend(d)}
+ saveProject({kind:'Image',model:m.name,prompt,img:thumb});toast(n+' image'+(n>1?'s':'')+' generated')};
+
+/* ---- Video studio ---- */
+$('#vidModel').innerHTML=byKind('video').map(m=>`<option>${esc(m.name)}</option>`).join('');
+function syncVidModel(){const m=MODELS.find(x=>x.name===$('#vidModel').value);$('#vidMh').textContent=m.name;$('#vidMhDesc').textContent=m.desc;$('#vidCost').textContent=m.cost}
+$('#vidModel').onchange=syncVidModel;syncVidModel();
+const vidState=settings($('#vidSettings'),[['Duration','5s',['5s','10s','15s','30s','45s']],['Ratio','16:9',['16:9','9:16','1:1']],['Quality','1080p',['720p','1080p','4K']],['Batch','1/4',['1/4','2/4','4/4']],['Audio','On',['On','Off']]]);
+$$('#vidTabs button').forEach(b=>b.onclick=()=>{$$('#vidTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');toast(b.textContent+' mode')});
+$$('#refSeg button').forEach(b=>b.onclick=()=>{$$('#refSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
+if(store.get('dk3Character'))$('#character').value=store.get('dk3Character');
+$('#character').onchange=e=>store.set('dk3Character',e.target.value);
+const arts=['g1','g2','g3','g4','g5','g6','g7','g8'];
+$('#vidGenerate').onclick=()=>{const prompt=$('#vidPrompt').value.trim();if(!prompt){$('#vidPrompt').focus();toast('Describe your scene first');return}
+ const m=MODELS.find(x=>x.name===$('#vidModel').value);if(!spend(m.cost))return;
+ const btn=$('#vidGenerate');btn.disabled=true;btn.textContent='Generating…';
+ $('#vidResult').hidden=false;const art=arts[Math.floor(Math.random()*arts.length)];
+ $('#vidArt').className='art '+art;$('#vidMeta').textContent='Rendering with '+m.name+' · '+camera;
+ $('#vidResult').scrollIntoView({behavior:'smooth',block:'center'});
+ let pct=0;const bar=$('#vidBar');bar.style.width='0';
+ const iv=setInterval(()=>{pct=Math.min(100,pct+Math.random()*15);bar.style.width=pct+'%';
+  if(pct>=100){clearInterval(iv);btn.disabled=false;btn.innerHTML='Generate ✦ <span id="vidCost">'+m.cost+'</span>';
+   $('#vidMeta').textContent='✦ Demo preview · '+m.name+' · '+camera+' · '+vidState.Duration+' · '+vidState.Ratio+' · '+vidState.Quality;
+   saveProject({kind:'Video',model:m.name,prompt,art});toast('Video preview created')}},300)};
+
+/* ---- Audio studio ---- */
+$('#audModel').innerHTML=byKind('audio').map(m=>`<option>${esc(m.name)}</option>`).join('');
+function syncAudModel(){const m=MODELS.find(x=>x.name===$('#audModel').value);$('#audCost').textContent=m.cost}
+$('#audModel').onchange=syncAudModel;syncAudModel();
+const audState=settings($('#audSettings'),[['Batch','1/4',['1/4','2/4','4/4']],['Language','Tamil',['Tamil','English','Hindi','Telugu']],['Emotion','Neutral',['Neutral','Warm','Powerful','Calm']],['Format','MP3',['MP3','WAV']]]);
+let audMode='tts';
+$$('#audTabs button').forEach(b=>b.onclick=()=>{$$('#audTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');audMode=b.dataset.mode;toast(b.textContent+' mode')});
+$('#audDrop').onclick=()=>toast('Upload connects with the provider API — script works now');
+$('#wave').innerHTML=Array.from({length:56},()=>`<i style="height:${8+Math.random()*58}px"></i>`).join('');
+function loadVoices(){const vs=speechSynthesis.getVoices();
+ $('#audVoice').innerHTML=(vs.length?vs.slice(0,40):[{name:'Default voice',lang:'en'}])
+  .map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$('#audSpeed').oninput=e=>$('#speedVal').textContent=(+e.target.value).toFixed(1)+'×';
+$('#audPitch').oninput=e=>$('#pitchVal').textContent=(+e.target.value).toFixed(1);
+let audHistory=JSON.parse(store.get('dk3Audio')||'[]');
+function renderAudHistory(){const box=$('#audHistory');
+ if(!audHistory.length){box.innerHTML='<div class="empty">Generated voice lines will appear here.</div>';return}
+ box.innerHTML=audHistory.map((a,i)=>`<button class="list-card" data-aud="${i}"><span class="icon">♪</span><span><h3>${esc(a.model)}</h3><p>${esc(a.script.slice(0,90))}</p></span><span class="go">▶ Play</span></button>`).join('');
+ box.querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>speak(audHistory[+b.dataset.aud]))}
+function speak(a){if(!('speechSynthesis' in window)){toast('Voice engine not available in this browser');return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a.script);
+ const vs=speechSynthesis.getVoices();if(vs[a.voice])u.voice=vs[a.voice];
+ u.rate=a.speed;u.pitch=a.pitch;
+ const langs={Tamil:'ta-IN',English:'en-IN',Hindi:'hi-IN',Telugu:'te-IN'};u.lang=langs[a.language]||'en-IN';
+ $('#wave').classList.add('playing');u.onend=u.onerror=()=>$('#wave').classList.remove('playing');
+ speechSynthesis.speak(u)}
+$('#audGenerate').onclick=()=>{const script=$('#audScript').value.trim();if(!script){toast('Write your script first');return}
+ const m=MODELS.find(x=>x.name===$('#audModel').value);if(!spend(m.cost))return;
+ const a={script,model:m.name,voice:+($('#audVoice').value||0),speed:+$('#audSpeed').value,
+  pitch:audMode==='change'?Math.min(1.8,+$('#audPitch').value+.5):+$('#audPitch').value,language:audState.Language};
+ audHistory.unshift(a);audHistory=audHistory.slice(0,20);store.set('dk3Audio',JSON.stringify(audHistory));
+ renderAudHistory();saveProject({kind:'Audio',model:m.name,prompt:script.slice(0,60),art:'g7'});
+ speak(a);toast('Voice generated — playing now')};
+$('#audPlay').onclick=()=>{if(audHistory[0])speak(audHistory[0]);else toast('Generate a voice line first')};
+$('#audStop').onclick=()=>{speechSynthesis&&speechSynthesis.cancel();$('#wave').classList.remove('playing')};
+renderAudHistory();
+
+/* ---- MCP ---- */
+const MCP=[['ChatGPT','Generate images and videos inside ChatGPT.'],
+ ['Claude','Generate images and videos inside Claude.'],
+ ['Claude Code','Direct renders from your terminal workflow.'],
+ ['Telegram','Create from a Telegram chat, anywhere.'],
+ ['CLI','Script your whole studio from the command line.']];
+$('#mcpTabs').innerHTML=MCP.map((t,i)=>`<button class="${i===1?'active':''}" data-i="${i}">${t[0]}</button>`).join('');
+function setMcp(i){$$('#mcpTabs button').forEach((b,j)=>b.classList.toggle('active',j===i));
+ $('#mcpTitle').textContent='Director K MCP for '+MCP[i][0];$('#mcpDesc').textContent=MCP[i][1];
+ $('#mcpCode').textContent=JSON.stringify({mcpServers:{'director-k-studio':{command:'node',args:['director-k-mcp/server.mjs'],env:{DEFAULT_VIDEO_MODEL:'Seedance 2.5',DEFAULT_IMAGE_MODEL:'Nano Banana 3',DEFAULT_AUDIO_MODEL:'Seed Audio 1.5'}}}},null,2)}
+$$('#mcpTabs button').forEach(b=>b.onclick=()=>setMcp(+b.dataset.i));setMcp(1);
+$('#mcpCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#mcpCode').textContent);toast('MCP config copied')}catch(e){toast('Select and copy the config manually')}};
+
+/* ---- Agentic ---- */
+$('#agentRail').innerHTML=[['Supercomputer','g5','GPU power for your agents'],['Skills','g2','Reusable directing skills'],['Agentic Apps','g7','Apps that create for you'],['Games','g6','Playable AI worlds']]
+ .map(c=>`<button class="rail-card" data-agent="${c[0]}"><div class="art ${c[1]}"></div><span class="label">${c[0]}</span><span class="dur">${c[2]}</span></button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-agent]');if(b)toast(b.dataset.agent+' opens with the provider connection')});
+let agentPlan=null;
+$('#agentRun').onclick=()=>{const brief=$('#agentBrief').value.trim();if(!brief){toast('Write your brief first');return}
+ if(!spend(50))return;
+ const beats=['Opening establishing shot','Introduce the hero','Rising tension','Turning point','Emotional close-up','Final hero frame'];
+ const crew=[['🎬','Director','Breaking your brief into '+beats.length+' beats…'],
+  ['🎥','DOP','Choosing lenses, light and camera moves…'],
+  ['▧','Storyboard artist','Drawing frames with Nano Banana 3…'],
+  ['♪','Sound designer','Writing voiceover for Seed Audio 1.5…'],
+  ['✂','Editor','Planning cuts, grade and export…'],
+  ['◆','Producer','Budgeting credits and booking the supercomputer…']];
+ const box=$('#agentSteps');box.innerHTML='';$('#agentBoard').innerHTML='';
+ crew.forEach((c,i)=>setTimeout(()=>{const d=document.createElement('div');d.className='list-card';
+  d.innerHTML=`<span class="icon">${c[0]}</span><span><h3>${c[1]}</h3><p>${c[2]}</p></span><span class="go">✓</span>`;
+  box.append(d)},550*(i+1)));
+ setTimeout(()=>{agentPlan=beats.map((b,i)=>({beat:b,camera:presets[i%presets.length][0],
+   model:byKind('video')[i%6].name,prompt:brief+', '+b.toLowerCase()+', cinematic lighting, film grain'}));
+  const board=$('#agentBoard');
+  agentPlan.forEach((shot,i)=>{const cv=drawArt(shot.prompt,['Cinematic','Devotional','Neon','Anime','Vintage film','Photoreal'][i%6],'16:9');
+   cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+   const d=document.createElement('button');d.className='project';d.append(cv);
+   const meta=document.createElement('div');meta.className='p-meta';
+   meta.innerHTML=`<b>Shot ${i+1} · ${esc(shot.beat)}</b><span>${esc(shot.camera)} · ${esc(shot.model)} · tap to shoot</span>`;
+   d.append(meta);d.onclick=()=>{$('#vidPrompt').value=shot.prompt;setCamera(shot.camera);
+    $('#vidModel').value=shot.model;syncVidModel();show('video');toast('Shot '+(i+1)+' loaded in Video studio')};
+   board.append(d)});
+  $('#agentExport').hidden=false;$('#agentVoice').hidden=false;
+  saveProject({kind:'Cinematic agent',model:'Seedance 2.5',prompt:brief.slice(0,60),art:'g5'});
+  toast('Shot list ready — tap any frame to shoot it')},550*crew.length+400)};
+$('#agentExport').onclick=()=>{if(!agentPlan)return;
+ const txt='DIRECTOR K — SHOT LIST\n\n'+agentPlan.map((s,i)=>`Shot ${i+1} · ${s.beat}\nCamera: ${s.camera} · Model: ${s.model}\nPrompt: ${s.prompt}\n`).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+ a.download='director-k-shot-list.txt';a.click();toast('Shot list exported')};
+$('#agentVoice').onclick=()=>{const brief=$('#agentBrief').value.trim()||'my film';
+ speak({script:'Every story begins with a single frame. This is '+brief+'. Cinema is not made. It is revealed.',
+  voice:0,speed:.95,pitch:1,language:'English'})};
+
+
+/* ---- Studios ---- */
+const STUDIOS=[['Cinema Studio','video','Direct full scenes with camera control','▦'],
+ ['Anime Studio','video','Build your anime, episode by episode','∞'],
+ ['Marketing Studio','video','Click to Ad — product films that sell','◆'],
+ ['Editing Room','video','Cut, grade and finish your film','✂'],
+ ['Shorts Studio','video','Vertical reels built for virality','▯'],
+ ['Ads Studio','video','Ad Multiplier for every platform','◎'],
+ ['Faceless Studio','video','Channels without showing your face','◐'],
+ ['Property Studio','image','Real-estate films and stills','⌂'],
+ ['Musical Cards','audio','Singing cards for family and fans','♪'],
+ ['Soul ID Character','image','One character, consistent everywhere','✳'],
+ ['AI Influencer','image','Your virtual star, always on set','★'],
+ ['Soul Moodboard','image','Mood and style boards for your film','▣'],
+ ['Mangaka','image','Manga pages from your story','✎'],
+ ['Relight','image','Change the light, keep the scene','☀'],
+ ['Upscale','image','Sharpen stills and video to 4K','⬆'],
+ ['Inpaint','image','Edit any region of any frame','◍']];
+$('#studioGrid').innerHTML=STUDIOS.map(s=>`<button class="model-card" data-studio="${esc(s[0])}" data-target="${s[1]}"><div class="icon">${s[3]}</div><div class="kind">${s[1]} studio</div><h3>${esc(s[0])}</h3><p>${esc(s[2])}</p></button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-studio]');if(!b)return;
+ show(b.dataset.target);toast(b.dataset.studio+' loaded in '+b.dataset.target+' studio')});
+
+/* ---- Community ---- */
+const commData={Discovery:[['Monsoon Warrior','@idirectork','g1',1284],['Neon Chennai','@frame.by.frame','g2',932],['Temple Dawn','@devotional.cuts','g6',2107],['Anime Rooftops','@sakuga.kid','g5',764],['Golden Drift','@reel.mech','g8',451],['Village Rain','@tamil.tales','g3',689]],
+ Creators:[['Director K','AI films · Tamil cinema','g1',353],['Frame by Frame','Camera-move specialist','g2',128],['Devotional Cuts','Shiva & Kali reels','g6',902],['Sakuga Kid','Anime originals','g5',441],['Tamil Tales','Short-form stories','g3',267],['Reel Mech','Cars and motion','g8',198]],
+ Projects:[['Alibi','Psychological thriller · 6:31','g4',195],['Frequencia','Gemini AI Film Award entry','g2',320],['Tamizha Dai','Music video','g6',540],['Varugiraen','Music video','g7',412],['Evar Thadupinum','Shankara · devotional','g1',980],['Dheem','Tamil short film','g3',260]],
+ Originals:[['Itokiri','New anime originals','g5',1500],['Runtime','Sakuga contest film','g8',870],['Muse Portal','Video model showcase','g2',640],['HappyWan 4K','HDR showcase','g7',520],['Genjutsu Trends','Trend recreations','g6',433],['Soul Cinema','Mood film series','g4',388]]};
+let likes=JSON.parse(store.get('dk3Likes')||'{}');
+function renderComm(tab){$('#commGrid').innerHTML=commData[tab].map((c,i)=>`<div class="project"><div class="art ${c[2]}"></div>
+ <div class="p-meta"><b>${esc(c[0])}</b><span>${esc(c[1])}</span>
+ <div style="display:flex;gap:8px;margin-top:9px">
+ <button class="pill" data-like="${tab}:${i}" style="padding:6px 12px;font-size:13px">${likes[tab+':'+i]?'♥':'♡'} ${c[3]+(likes[tab+':'+i]?1:0)}</button>
+ <button class="pill" data-recreate="${esc(c[0])}" style="padding:6px 12px;font-size:13px">Recreate</button></div></div></div>`).join('')}
+$$('#commTabs button').forEach(b=>b.onclick=()=>{$$('#commTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderComm(b.textContent)});
+document.addEventListener('click',e=>{const l=e.target.closest('[data-like]');
+ if(l){likes[l.dataset.like]=!likes[l.dataset.like];store.set('dk3Likes',JSON.stringify(likes));
+  renderComm($('#commTabs .active').textContent);return}
+ const r=e.target.closest('[data-recreate]');
+ if(r){$('#vidPrompt').value='Recreate the style of "'+r.dataset.recreate+'", my own story, cinematic';show('video');toast('Loaded into Video studio')}});
+renderComm('Discovery');
+
+/* ---- Contests ---- */
+let entries=JSON.parse(store.get('dk3Entries')||'[]');
+function renderEntries(){const box=$('#contestList');
+ const seed=[['Runtime Sakuga','Active · $200,000 prize pool'],['Weekly Challenge','Active · 500,000 credits'],['Prompt Battle','Winners announced · $500,000']];
+ box.innerHTML=seed.map(s=>`<div class="list-card"><span class="icon">◆</span><span><h3>${s[0]}</h3><p>${s[1]}</p></span></div>`).join('')
+  +entries.map(en=>`<div class="list-card"><span class="icon">✳</span><span><h3>${esc(en.title)}</h3><p>${esc(en.name)} · ${esc(en.log)}</p></span><span class="go">Entered ✓</span></div>`).join('')}
+$('#contestSubmit').onclick=()=>{const name=$('#contestName').value.trim(),title=$('#contestTitle').value.trim(),log=$('#contestLog').value.trim();
+ if(!name||!title){toast('Add your name and film title');return}
+ entries.unshift({name,title,log});store.set('dk3Entries',JSON.stringify(entries));renderEntries();toast('Entry submitted. All the best, Director!')};
+renderEntries();
+
+/* ---- Arena ---- */
+let arenaWins=JSON.parse(store.get('dk3Arena')||'{}');
+let battle=[];
+function newBattle(){const vids=byKind('video');let a,b;
+ do{a=vids[Math.floor(Math.random()*vids.length)];b=vids[Math.floor(Math.random()*vids.length)]}while(a===b);
+ battle=[a,b];
+ $('#arenaGrid').innerHTML=battle.map((m,i)=>`<div><button class="hero-card" data-vote="${i}"><div class="art ${arts[i*3%8]}"></div>
+  <div class="big" style="font-size:24px">${esc(m.name)}</div></button>
+  <div class="hero-cap" style="margin-bottom:6px">${esc(m.desc)}</div>
+  <button class="cta" data-vote="${i}" style="width:100%">Vote ${esc(m.name)}</button></div>`).join('');
+ renderBoard()}
+function renderBoard(){const rows=byKind('video').map(m=>[m.name,arenaWins[m.name]||0]).sort((x,y)=>y[1]-x[1]);
+ $('#arenaBoard').innerHTML=rows.map((r,i)=>`<div class="list-card"><span class="icon">${i+1}</span><span><h3>${esc(r[0])}</h3><p>Arena wins</p></span><span class="score"><b>${r[1]}</b></span></div>`).join('')}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-vote]');if(!v)return;
+ const m=battle[+v.dataset.vote];arenaWins[m.name]=(arenaWins[m.name]||0)+1;
+ store.set('dk3Arena',JSON.stringify(arenaWins));toast(m.name+' wins this battle');newBattle()});
+$('#arenaNext').onclick=newBattle;newBattle();
+
+/* ---- Learn ---- */
+const lessons=[['Camera language','Push in, orbit, tracking — when to use each move','12 min'],
+ ['Prompting like a director','Scene, subject, light, lens, mood — in that order','9 min'],
+ ['Character consistency','References and @tags that actually hold','14 min'],
+ ['Devotional reels that travel','Scale, sound and the first two seconds','11 min'],
+ ['Sound design for AI film','Voice, score and silence','13 min'],
+ ['From reel to feature','Building toward your Tamil cinema debut','18 min']];
+let done=JSON.parse(store.get('dk3Learn')||'[]');
+function renderLearn(){$('#learnList').innerHTML=lessons.map((l,i)=>`<button class="list-card" data-lesson="${i}">
+ <span class="icon">${done.includes(i)?'✓':'▶'}</span><span><h3>${l[0]}</h3><p>${l[1]} · ${l[2]}</p></span>
+ <span class="go">${done.includes(i)?'Done':'Start'}</span></button>`).join('');
+ $('#learnProgress').textContent=done.length+' of '+lessons.length+' lessons complete';
+ $('#learnBar').style.width=(done.length/lessons.length*100)+'%'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lesson]');if(!b)return;
+ const i=+b.dataset.lesson;if(!done.includes(i)){done.push(i);store.set('dk3Learn',JSON.stringify(done));toast('Lesson complete: '+lessons[i][0])}
+ renderLearn()});
+renderLearn();
+
+/* ---- More: catalog, pricing, plugins ---- */
+let filter='all';
+$('#modelFilters').innerHTML=['all','video','image','audio'].map(f=>`<button data-filter="${f}" class="${f==='all'?'active':''}">${f==='all'?'All models':f[0].toUpperCase()+f.slice(1)}</button>`).join('');
+function renderCatalog(){const q=$('#modelSearch').value.toLowerCase();
+ const list=MODELS.filter(m=>(filter==='all'||m.kind===filter)&&m.name.toLowerCase().includes(q));
+ $('#allModels').innerHTML=list.length?list.map(modelCard).join(''):'<div class="empty">No models match your search.</div>';
+ $('#modelCount').textContent=MODELS.length+' models · '+byKind('video').length+' video · '+byKind('image').length+' image · '+byKind('audio').length+' audio'}
+$$('#modelFilters button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;
+ $$('#modelFilters button').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});
+$('#modelSearch').oninput=renderCatalog;renderCatalog();
+const plans=[['Creator','₹499/mo','1,000 credits · all models · 1080p'],['Director','₹1,499/mo','5,000 credits · 4K · priority queue'],['Studio','₹4,999/mo','20,000 credits · team seats · API access']];
+$('#plans').innerHTML=plans.map((p,i)=>`<button class="model-card" data-plan="${p[0]}">${i===1?'<span class="badge">Popular</span>':''}
+ <div class="icon">◆</div><h3>${p[0]}</h3><p style="font-size:22px;color:#fff;font-weight:800;margin:6px 0">${p[1]}</p><p>${p[2]}</p></button>`).join('');
+document.addEventListener('click',e=>{const p=e.target.closest('[data-plan]');
+ if(p)toast(p.dataset.plan+' plan — payment connects when you go live')});
+$('#plugins').innerHTML=['Adobe Photoshop','Adobe After Effects','Adobe Premiere Pro','DaVinci Resolve','Figma','Blender']
+ .map(p=>`<button class="list-card" data-plugin="${p}"><span class="icon">⬡</span><span><h3>${p}</h3><p>Generate inside ${p} with Director K models</p></span><span class="go">Install</span></button>`).join('');
+document.addEventListener('click',e=>{const p=e.target.closest('[data-plugin]');
+ if(p)toast(p.dataset.plugin+' plugin — install link connects at launch')});
+
+/* ---- Supercomputer ---- */
+const nodes=Array.from({length:8},(_,i)=>({name:'GPU-'+(i+1),load:Math.floor(Math.random()*40)}));
+function renderNodes(){$('#gpuGrid').innerHTML=nodes.map(n=>`<div class="model-card">
+ <div class="icon">▦</div><div class="kind">Render node</div><h3>${n.name}</h3>
+ <p>Load ${n.load}% · ${n.load>70?'Busy':n.load>35?'Working':'Ready'}</p>
+ <div class="progress"><i style="width:${n.load}%"></i></div></div>`).join('')}
+renderNodes();setInterval(()=>{nodes.forEach(n=>n.load=Math.max(5,Math.min(98,n.load+Math.floor(Math.random()*21)-10)));renderNodes()},4000);
+const jobState=settings($('#jobSettings'),[['Shots','6',['3','6','12','24']],['Quality','1080p',['720p','1080p','4K']],['Model','Seedance',['Seedance','Muse','Kling','HappyWan']],['Priority','Normal',['Normal','High','Urgent']]]);
+let jobs=JSON.parse(store.get('dk4Jobs')||'[]');
+function jobLog(m){const el=$('#jobLog');el.textContent+='\n'+new Date().toLocaleTimeString()+' · '+m;el.scrollTop=el.scrollHeight}
+function renderJobs(){$('#queueStat').textContent=jobs.filter(j=>j.status!=='Done').length+' active · '+jobs.length+' total';
+ $('#jobList').innerHTML=jobs.length?jobs.map(j=>`<div class="list-card"><span class="icon">${j.status==='Done'?'✓':'▦'}</span>
+  <span style="flex:1"><h3>${esc(j.name)}</h3><p>${j.shots} shots · ${j.quality} · ${j.model} · ${j.status}</p>
+  <div class="progress"><i style="width:${j.pct}%"></i></div></span><span class="score"><b>${Math.floor(j.pct)}%</b></span></div>`).join('')
+  :'<div class="empty">No render jobs yet. Submit one.</div>'}
+renderJobs();
+$('#jobRun').onclick=()=>{if(!spend(50))return;
+ const job={name:$('#jobName').value.trim()||'Untitled render',shots:+jobState.Shots,quality:jobState.Quality,
+  model:jobState.Model,status:'Queued',pct:0};
+ jobs.unshift(job);renderJobs();jobLog('queued "'+job.name+'" ('+job.shots+' shots, '+job.quality+')');
+ const iv=setInterval(()=>{job.status='Rendering';job.pct=Math.min(100,job.pct+Math.random()*14);
+  nodes.forEach(n=>n.load=Math.min(98,n.load+4));renderNodes();
+  if(job.pct>=100){job.pct=100;job.status='Done';clearInterval(iv);
+   jobLog('done "'+job.name+'" — exported to projects');
+   saveProject({kind:'Supercomputer render',model:job.model,prompt:job.name,art:'g2'});
+   toast('Render complete: '+job.name)}
+  else jobLog('rendering "'+job.name+'" '+Math.floor(job.pct)+'% on GPU-'+(1+Math.floor(Math.random()*8)));
+  try{store.set('dk4Jobs',JSON.stringify(jobs.slice(0,12)))}catch(e){}
+  renderJobs()},900)};
+
+
+/* ---- Film Studio workspace ---- */
+const MODULES=['Projects','Characters','Worlds','Scenes','Shots','Storyboard','Sound','Staging','Shoot','Editor'];
+const MOTIONS=['Pan right','Pan left','Slow push in','Pull out','Orbit','Tracking shot','Crane up','Handheld','Crash zoom','Drone flyover','Static frame'];
+const LIGHTINGS=['Dramatic noir','Golden hour','Temple dawn','Neon night','Moonlight','High key','Candlelight','Storm light'];
+const RATIOS=['2.39:1 Cinematic','16:9','9:16 Vertical','1:1','4:5'];
+let film=JSON.parse(store.get('dk5Film','null')||'null')||{
+ name:'My Film Project',
+ characters:[{name:'Hero',desc:'Weathered warrior, sacred ash on forehead, consistent face'}],
+ worlds:[{name:'Temple Town',desc:'Ancient gopuram, mist, stone steps at dawn'}],
+ scenes:[{name:'Scene 1 · Dawn',desc:'Devotee climbs the temple steps'}],
+ shots:[1,2,3,4,5,6,7].map(i=>({prompt:'Temple gopuram at dawn, mist, devotee climbs stone steps, shot '+i,
+   strength:0.85,motion:MOTIONS[i%MOTIONS.length],lighting:LIGHTINGS[i%LIGHTINGS.length],
+   ratio:RATIOS[0],model:'Seedance 2.5',duration:5,done:i<4})),
+ sound:[{line:'Every story begins with a single frame.',voice:'Seed Audio 1.5'}],
+ staging:'Hero centre frame, priest left third, lamps foreground right.'};
+let filmModule='Shots',selShot=3;
+function saveFilm(){store.set('dk5Film',JSON.stringify(film));
+ const done=film.shots.filter(s=>s.done).length;
+ $('#filmPct').textContent=Math.round(done/Math.max(1,film.shots.length)*100)+'%';
+ $('#filmName').textContent=film.name}
+$('#filmRail').innerHTML=MODULES.map(m=>`<button data-module="${m}" class="${m===filmModule?'active':''}">${m}</button>`).join('');
+$('#inspMotion').innerHTML=MOTIONS.map(m=>`<option>${m}</option>`).join('');
+$('#inspLighting').innerHTML=LIGHTINGS.map(m=>`<option>${m}</option>`).join('');
+$('#inspRatio').innerHTML=RATIOS.map(m=>`<option>${m}</option>`).join('');
+$('#inspModel').innerHTML=byKind('video').map(m=>`<option>${esc(m.name)}</option>`).join('');
+
+function drawFilmFrame(t){const cv=$('#filmCanvas'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ const shot=film.shots[selShot];if(!shot)return;
+ const art=drawArt(shot.prompt+' '+shot.lighting,shot.lighting.includes('noir')?'Vintage film':'Devotional','16:9');
+ let scale=1.12,dx=0,dy=0;const p=t||0;
+ if(shot.motion==='Pan right')dx=-60*p; if(shot.motion==='Pan left')dx=60*p-60;
+ if(shot.motion==='Slow push in')scale=1.05+0.18*p; if(shot.motion==='Pull out')scale=1.23-0.18*p;
+ if(shot.motion==='Crane up')dy=50*p; if(shot.motion==='Handheld'){dx=Math.sin(p*40)*6;dy=Math.cos(p*34)*5}
+ if(shot.motion==='Crash zoom')scale=1.05+0.5*Math.min(1,p*2);
+ x.fillStyle='#000';x.fillRect(0,0,W,H);
+ const dw=W*scale,dh=H*scale;
+ x.drawImage(art,(W-dw)/2+dx,(H-dh)/2+dy,dw,dh);
+ if(shot.ratio.startsWith('2.39')){const bar=H*0.14;x.fillStyle='#000';x.fillRect(0,0,W,bar);x.fillRect(0,H-bar,W,bar)}
+ x.fillStyle='rgba(255,255,255,.92)';x.font='700 30px ui-monospace,monospace';
+ x.fillText('SHOT '+String(selShot+1).padStart(2,'0')+' · '+shot.motion.toUpperCase(),44,H-42);
+ x.font='400 24px ui-monospace,monospace';x.fillStyle='rgba(255,255,255,.75)';
+ x.fillText(shot.lighting+' · '+shot.ratio+' · '+shot.model,44,54)}
+let playing=false;
+$('#filmPlay').onclick=()=>{if(playing)return;playing=true;$('#filmPlay').textContent='❚❚';
+ const shot=film.shots[selShot],dur=(+shot.duration||5)*1000,t0=performance.now();
+ (function frame(now){const p=Math.min(1,(now-t0)/dur);drawFilmFrame(p);
+  if(p<1&&playing)requestAnimationFrame(frame);
+  else{playing=false;$('#filmPlay').textContent='▶';drawFilmFrame(0)}})(t0)};
+
+function syncInspector(){const s=film.shots[selShot];if(!s)return;
+ $('#inspTitle').textContent='SHOT '+String(selShot+1).padStart(2,'0');
+ $('#inspPrompt').value=s.prompt;$('#inspStrength').value=s.strength;
+ $('#inspStrengthVal').textContent=(+s.strength).toFixed(2);
+ $('#inspMotion').value=s.motion;$('#inspLighting').value=s.lighting;
+ $('#inspRatio').value=s.ratio;$('#inspModel').value=s.model;$('#inspDuration').value=s.duration;
+ $('#filmStrip').innerHTML=film.shots.map((sh,i)=>`<button data-shot="${i}" class="${i===selShot?'active':''}"><span>${String(i+1).padStart(2,'0')}${sh.done?' ✓':''}</span></button>`).join('');
+ drawFilmFrame(0);saveFilm()}
+[['#inspPrompt','prompt'],['#inspMotion','motion'],['#inspLighting','lighting'],
+ ['#inspRatio','ratio'],['#inspModel','model'],['#inspDuration','duration']].forEach(([sel,key])=>{
+ $(sel).oninput=e=>{film.shots[selShot][key]=key==='duration'?+e.target.value||5:e.target.value;syncInspector()}});
+$('#inspStrength').oninput=e=>{film.shots[selShot].strength=+e.target.value;
+ $('#inspStrengthVal').textContent=(+e.target.value).toFixed(2);saveFilm()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shot]');
+ if(b){selShot=+b.dataset.shot;syncInspector();renderModule()}});
+$('#inspAdd').onclick=()=>{film.shots.push({prompt:'New shot — describe it',strength:0.85,
+ motion:'Pan right',lighting:'Dramatic noir',ratio:RATIOS[0],model:'Seedance 2.5',duration:5,done:false});
+ selShot=film.shots.length-1;syncInspector();renderModule();toast('Shot '+film.shots.length+' added')};
+$('#inspShoot').onclick=()=>{const s=film.shots[selShot];if(!spend(80))return;
+ s.done=true;syncInspector();renderModule();
+ saveProject({kind:'Film shot',model:s.model,prompt:s.prompt.slice(0,60),art:'g5'});
+ toast('Shot '+(selShot+1)+' shot with '+s.model)};
+$('#filmExport').onclick=()=>{const txt=film.name.toUpperCase()+' — EXPORT\n\n'+
+ 'CHARACTERS\n'+film.characters.map(c=>'- '+c.name+': '+c.desc).join('\n')+
+ '\n\nWORLDS\n'+film.worlds.map(w=>'- '+w.name+': '+w.desc).join('\n')+
+ '\n\nSCENES\n'+film.scenes.map(s=>'- '+s.name+': '+s.desc).join('\n')+
+ '\n\nSHOTS\n'+film.shots.map((s,i)=>`Shot ${i+1} · ${s.motion} · ${s.lighting} · ${s.ratio} · ${s.model} · ${s.duration}s · strength ${s.strength}\n  ${s.prompt}`).join('\n')+
+ '\n\nSOUND\n'+film.sound.map(s=>'- ['+s.voice+'] '+s.line).join('\n')+
+ '\n\nSTAGING\n'+film.staging;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+ a.download=film.name.replace(/\s+/g,'-').toLowerCase()+'-export.txt';a.click();toast('Film exported')};
+
+function listPanel(items,addLabel,onAdd){return `<div class="list">${items.map((it,i)=>
+ `<div class="list-card"><span class="icon">${i+1}</span><span><h3>${esc(it.name||it.line)}</h3><p>${esc(it.desc||it.voice||'')}</p></span></div>`).join('')||'<div class="empty">Nothing yet.</div>'}</div>
+ <div class="row" style="margin-top:14px"><input type="text" id="modName" placeholder="Name">
+ <input type="text" id="modDesc" placeholder="Description"><button class="cta" id="modAdd">${addLabel}</button></div>`}
+function wireAdd(fn){const b=$('#modAdd');if(b)b.onclick=()=>{const n=$('#modName').value.trim(),d=$('#modDesc').value.trim();
+ if(!n){toast('Add a name first');return}fn(n,d);saveFilm();renderModule()}}
+function renderModule(){$('#filmCrumb').textContent=filmModule;
+ $$('#filmRail button').forEach(b=>b.classList.toggle('active',b.dataset.module===filmModule));
+ const P=$('#filmPanel');
+ if(filmModule==='Projects'){P.innerHTML=`<div class="row"><input type="text" id="projName" value="${esc(film.name)}">
+  <button class="cta" id="projSave">Rename project</button>
+  <button class="pill" id="projNew">New film</button></div>
+  <p class="hint" style="text-align:left">${film.shots.length} shots · ${film.characters.length} characters · ${film.worlds.length} worlds · saved on this device</p>`;
+  $('#projSave').onclick=()=>{film.name=$('#projName').value.trim()||film.name;saveFilm();toast('Project renamed')};
+  $('#projNew').onclick=()=>{film.shots=film.shots.slice(0,1);film.name='Untitled Film';selShot=0;syncInspector();renderModule();toast('New film started')};return}
+ if(filmModule==='Characters'){P.innerHTML=listPanel(film.characters,'Add character');
+  wireAdd((n,d)=>film.characters.push({name:n,desc:d}));return}
+ if(filmModule==='Worlds'){P.innerHTML=listPanel(film.worlds,'Add world');
+  wireAdd((n,d)=>film.worlds.push({name:n,desc:d}));return}
+ if(filmModule==='Scenes'){P.innerHTML=listPanel(film.scenes,'Add scene');
+  wireAdd((n,d)=>film.scenes.push({name:n,desc:d}));return}
+ if(filmModule==='Shots'){P.innerHTML='<div class="list">'+film.shots.map((s,i)=>
+  `<button class="list-card" data-shot="${i}"><span class="icon">${i+1}</span><span><h3>Shot ${i+1} · ${esc(s.motion)}</h3><p>${esc(s.prompt)}</p></span><span class="go">${s.done?'Shot ✓':'Pending'}</span></button>`).join('')+'</div>';return}
+ if(filmModule==='Storyboard'){P.innerHTML='<div class="projects" id="sbGrid"></div>';
+  const g=$('#sbGrid');film.shots.forEach((s,i)=>{const cv=drawArt(s.prompt,'Cinematic','16:9');
+   cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+   const d=document.createElement('button');d.className='project';d.dataset.shot=i;d.append(cv);
+   const m=document.createElement('div');m.className='p-meta';
+   m.innerHTML=`<b>Shot ${i+1}</b><span>${esc(s.motion)} · ${esc(s.lighting)}</span>`;d.append(m);g.append(d)});return}
+ if(filmModule==='Sound'){P.innerHTML='<div class="list">'+film.sound.map((s,i)=>
+  `<button class="list-card" data-sound="${i}"><span class="icon">♪</span><span><h3>${esc(s.line)}</h3><p>${esc(s.voice)}</p></span><span class="go">▶ Play</span></button>`).join('')+
+  `</div><div class="row" style="margin-top:14px"><input type="text" id="modName" placeholder="Voiceover line">
+  <button class="cta" id="modAdd">Add line</button></div>`;
+  P.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>speak({script:film.sound[+b.dataset.sound].line,voice:0,speed:.95,pitch:1,language:'English'}));
+  wireAdd(n=>film.sound.push({line:n,voice:'Seed Audio 1.5'}));return}
+ if(filmModule==='Staging'){P.innerHTML=`<div class="field"><label>Blocking and staging notes</label>
+  <textarea id="stageNotes" rows="4">${esc(film.staging)}</textarea></div>
+  <button class="cta" id="stageSave">Save staging</button>`;
+  $('#stageSave').onclick=()=>{film.staging=$('#stageNotes').value;saveFilm();toast('Staging saved')};return}
+ if(filmModule==='Shoot'){P.innerHTML=`<div class="list">${film.shots.map((s,i)=>
+  `<div class="list-card"><span class="icon">${s.done?'✓':'▶'}</span><span><h3>Shot ${i+1} · ${esc(s.model)}</h3><p>${esc(s.prompt)}</p></span>
+  <button class="pill" data-shoot="${i}">${s.done?'Reshoot':'Shoot'} ✦ 80</button></div>`).join('')}</div>
+  <button class="generate" id="shootAll" style="margin-top:14px">Shoot all pending shots</button>`;
+  P.querySelectorAll('[data-shoot]').forEach(b=>b.onclick=()=>{selShot=+b.dataset.shoot;syncInspector();$('#inspShoot').click()});
+  $('#shootAll').onclick=()=>{let n=0;film.shots.forEach(s=>{if(!s.done&&spend(80)){s.done=true;n++}});
+   syncInspector();renderModule();toast(n+' shots completed')};return}
+ if(filmModule==='Editor'){const total=film.shots.reduce((a,s)=>a+(+s.duration||5),0);
+  P.innerHTML=`<p class="hint" style="text-align:left;margin-bottom:10px">Timeline · ${film.shots.length} clips · ${total}s total · 24 FPS</p>
+  <div class="timeline">${film.shots.map((s,i)=>`<div class="clip" style="min-width:${70+(+s.duration||5)*14}px">
+   <b>SHOT ${i+1}</b><br>${s.duration}s · ${esc(s.motion)}<br>
+   <button data-move="${i}:-1">←</button><button data-move="${i}:1">→</button>
+   <button data-trim="${i}">−1s</button><button data-extend="${i}">+1s</button></div>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="cta" id="edPlay">▶ Play film</button>
+  <button class="pill" id="edExport">⬇ Export edit</button></div>`;
+  P.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.move.split(':').map(Number);
+   const j=i+d;if(j<0||j>=film.shots.length)return;[film.shots[i],film.shots[j]]=[film.shots[j],film.shots[i]];
+   selShot=j;syncInspector();renderModule()});
+  P.querySelectorAll('[data-trim]').forEach(b=>b.onclick=()=>{const s=film.shots[+b.dataset.trim];
+   s.duration=Math.max(1,(+s.duration||5)-1);syncInspector();renderModule()});
+  P.querySelectorAll('[data-extend]').forEach(b=>b.onclick=()=>{const s=film.shots[+b.dataset.extend];
+   s.duration=(+s.duration||5)+1;syncInspector();renderModule()});
+  $('#edExport').onclick=()=>$('#filmExport').click();
+  $('#edPlay').onclick=async()=>{for(let i=0;i<film.shots.length;i++){selShot=i;syncInspector();
+   $('#filmPlay').click();await new Promise(r=>setTimeout(r,(+film.shots[i].duration||5)*1000+150))}};return}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-module]');
+ if(b){filmModule=b.dataset.module;renderModule()}});
+syncInspector();renderModule();
+
+
+/* ---- v6: Script, Grade, Distribute, Templates ---- */
+const GRADES={'None':'none','Dramatic Noir':'contrast(1.25) saturate(.35) brightness(.9)',
+ 'Devotional Gold':'sepia(.45) saturate(1.5) hue-rotate(-12deg) brightness(1.05)',
+ 'Teal & Orange':'contrast(1.15) saturate(1.35) hue-rotate(-8deg)',
+ 'Vintage Film':'sepia(.6) contrast(.92) brightness(1.02) saturate(.8)',
+ 'Neon Night':'saturate(1.9) contrast(1.2) hue-rotate(18deg)',
+ 'Black & White':'grayscale(1) contrast(1.2)'};
+film.grade=film.grade||'Devotional Gold';
+const _drawFilmFrame=drawFilmFrame;
+drawFilmFrame=function(t){_drawFilmFrame(t);
+ const cv=$('#filmCanvas');cv.style.filter=GRADES[film.grade]||'none'};
+const TEMPLATES={
+ 'Devotional Reel':{name:'Shiva — Temple Dawn',grade:'Devotional Gold',
+  characters:[{name:'Devotee',desc:'Young devotee, sacred ash, white veshti, consistent face'}],
+  worlds:[{name:'Ancient Temple',desc:'Towering gopuram, mist, oil lamps, stone steps'}],
+  scenes:[{name:'Scene 1 · Dawn Aarti',desc:'Bells ring as first light hits the gopuram'}],
+  prompts:['Monumental Shiva temple gopuram at dawn, mist, drone orbit','Devotee climbs wet stone steps, lamps flickering','Close-up, sacred ash, eyes closed in prayer','Priest raises aarti flame, sparks in dark','Sun breaks over gopuram, birds scatter','Hero wide, devotee silhouette against sunrise'],
+  sound:['Om Namah Shivaya. Every dawn is a new beginning.','He climbs not the steps, but himself.']},
+ 'Psychological Thriller':{name:'Alibi — Director Cut',grade:'Dramatic Noir',
+  characters:[{name:'Arjun',desc:'Tired eyes, stubble, grey hoodie, consistent face'}],
+  worlds:[{name:'Rain City',desc:'Neon streets, wet asphalt, interrogation room'}],
+  scenes:[{name:'Scene 1 · The Call',desc:'A phone rings at 2:47 AM'}],
+  prompts:['Rain-soaked street, neon reflections, lone figure','Phone booth, receiver trembling in hand','Interrogation room, single hanging bulb','Mirror close-up, two reflections disagree','Clock tower, hands spin backwards','Dawn, empty street, one footprint trail'],
+  sound:['At 2:47 AM, the city called him back.','Every alibi has a crack.']},
+ 'Music Video':{name:'Tamizha — Music Video',grade:'Teal & Orange',
+  characters:[{name:'Singer',desc:'Charismatic Tamil singer, black jacket, consistent face'}],
+  worlds:[{name:'Chennai Streets',desc:'Colourful walls, auto rickshaws, evening crowd'}],
+  scenes:[{name:'Scene 1 · Beat Drop',desc:'Crowd parts as the beat drops'}],
+  prompts:['Chennai street festival, colours exploding','Singer walks through crowd, tracking shot','Rooftop performance, city lights behind','Dancers in slow motion, confetti rain','Close-up, mic, sweat and fire in eyes','Final chorus, drone pull-out over city'],
+  sound:['Tamizha, this is our sound.','Turn it up, Chennai.']},
+ 'Anime Short':{name:'Isekai — Episode 1',grade:'Neon Night',
+  characters:[{name:'Kai',desc:'Anime hero, silver hair, glowing katana, consistent design'}],
+  worlds:[{name:'Floating Isles',desc:'Sky islands, waterfalls into clouds, twin moons'}],
+  scenes:[{name:'Scene 1 · Arrival',desc:'Kai wakes on a floating island'}],
+  prompts:['Floating islands under twin moons, anime style','Kai opens eyes, wind in silver hair','Katana ignites with blue flame','Dragon circles the island, sakuga motion','Kai leaps between islands, speed lines','Sunrise over sky kingdom, hero pose'],
+  sound:['A new world. A new blade.','Episode one begins now.']}};
+function loadTemplate(name){const t=TEMPLATES[name];if(!t)return;
+ film.name=t.name;film.grade=t.grade;film.characters=t.characters;film.worlds=t.worlds;film.scenes=t.scenes;
+ film.sound=t.sound.map(line=>({line,voice:'Seed Audio 1.5'}));
+ film.shots=t.prompts.map((prompt,i)=>({prompt,strength:0.85,motion:MOTIONS[i%MOTIONS.length],
+  lighting:LIGHTINGS[i%LIGHTINGS.length],ratio:RATIOS[0],model:byKind('video')[i%6].name,duration:5,done:false}));
+ selShot=0;syncInspector();renderModule();toast(name+' template loaded')}
+function screenplay(){const hero=(film.characters[0]||{name:'HERO'}).name.toUpperCase();
+ const world=(film.worlds[0]||{name:'UNKNOWN WORLD'}).name.toUpperCase();
+ let out='Title: '+film.name+'\nAuthor: Director K\nDraft: AI Cinema\n\n';
+ film.scenes.forEach((sc,si)=>{out+='INT./EXT. '+world+' - DAY\n\n'+sc.desc+'.\n\n';
+  film.shots.forEach((s,i)=>{if(i%Math.max(1,film.scenes.length)!==si%Math.max(1,film.scenes.length)&&film.scenes.length>1)return;
+   out+='SHOT '+(i+1)+' — '+s.motion.toUpperCase()+' · '+s.lighting.toUpperCase()+'\n'+s.prompt+'.\n\n';
+   const line=film.sound[i%Math.max(1,film.sound.length)];
+   if(line)out+=hero+' (V.O.)\n'+line.line+'\n\n'})});
+ out+='FADE OUT.\n\nTHE END\n';return out}
+function srtTime(sec){const h=String(Math.floor(sec/3600)).padStart(2,'0'),
+ m=String(Math.floor(sec%3600/60)).padStart(2,'0'),s=String(Math.floor(sec%60)).padStart(2,'0');
+ return h+':'+m+':'+s+',000'}
+function download(name,text,type){const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click()}
+
+const _renderModule=renderModule;
+renderModule=function(){const P=$('#filmPanel');
+ if(filmModule==='Script'){$('#filmCrumb').textContent='Script';
+  $$('#filmRail button').forEach(b=>b.classList.toggle('active',b.dataset.module==='Script'));
+  const sp=film.script||screenplay();const words=sp.split(/\s+/).length;
+  P.innerHTML=`<div class="row"><button class="cta" id="scGen">Generate from film</button>
+   <button class="pill" id="scFountain">⬇ Fountain</button>
+   <button class="pill" id="scSrt">⬇ Subtitles (.srt)</button>
+   <span class="hint">${words} words · ~${Math.max(1,Math.round(words/150))} page(s)</span></div>
+   <div class="field"><label>Screenplay</label>
+   <textarea id="scText" rows="16" style="font-family:ui-monospace,monospace">${esc(sp)}</textarea></div>`;
+  $('#scGen').onclick=()=>{film.script=screenplay();saveFilm();renderModule();toast('Screenplay generated')};
+  $('#scText').oninput=e=>{film.script=e.target.value;saveFilm()};
+  $('#scFountain').onclick=()=>download(film.name.replace(/\s+/g,'-').toLowerCase()+'.fountain',$('#scText').value);
+  $('#scSrt').onclick=()=>{let t=0;const srt=film.shots.map((s,i)=>{const line=(film.sound[i%Math.max(1,film.sound.length)]||{line:s.prompt}).line;
+    const block=(i+1)+'\n'+srtTime(t)+' --> '+srtTime(t+(+s.duration||5))+'\n'+line+'\n';t+=+s.duration||5;return block}).join('\n');
+   download(film.name.replace(/\s+/g,'-').toLowerCase()+'.srt',srt);toast('Subtitles exported')};return}
+ if(filmModule==='Grade'){$('#filmCrumb').textContent='Grade';
+  $$('#filmRail button').forEach(b=>b.classList.toggle('active',b.dataset.module==='Grade'));
+  P.innerHTML='<div class="chips">'+Object.keys(GRADES).map(g=>
+   `<button data-grade="${g}" class="${film.grade===g?'active':''}">${g}</button>`).join('')+
+   '</div><p class="hint" style="text-align:left;margin-top:12px">Grade applies live to the preview and travels with your export.</p>';
+  P.querySelectorAll('[data-grade]').forEach(b=>b.onclick=()=>{film.grade=b.dataset.grade;
+   saveFilm();drawFilmFrame(0);renderModule();toast('Grade: '+film.grade)});return}
+ if(filmModule==='Distribute'){$('#filmCrumb').textContent='Distribute';
+  $$('#filmRail button').forEach(b=>b.classList.toggle('active',b.dataset.module==='Distribute'));
+  const title=film.name,hook=(film.sound[0]||{line:'A new film by Director K'}).line;
+  const tags='#AIFilm #TamilCinema #DirectorK #ShortFilm #Cinema';
+  const posts=[['Instagram Reel',hook+'\n\n'+title+' — made with AI, directed by heart. 🎬\n'+tags+' #Reels #Viral'],
+   ['YouTube',title+' | AI Film | Director K\n\n'+hook+'\n\nDirected by Director K. AI cinema, Tamil soul.\n'+tags],
+   ['X / Twitter',title+' 🎬 '+hook+' '+tags],
+   ['WhatsApp Status',title+' — out now 🎬 '+hook],
+   ['TikTok',hook+' 🎬 '+tags+' #fyp #aitok']];
+  P.innerHTML='<div class="list">'+posts.map((p,i)=>`<div class="list-card"><span class="icon">↗</span>
+   <span style="flex:1"><h3>${p[0]}</h3><p style="white-space:pre-line">${esc(p[1])}</p></span>
+   <button class="pill" data-copy="${i}">Copy</button></div>`).join('')+'</div>'+
+   '<p class="hint" style="text-align:left;margin-top:12px">One film, everywhere: IG · FB · WhatsApp · YouTube · X · Snapchat · TikTok.</p>';
+  P.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+   try{await navigator.clipboard.writeText(posts[+b.dataset.copy][1]);toast(posts[+b.dataset.copy][0]+' caption copied')}
+   catch(e){toast('Copy blocked — long-press to copy')}});return}
+ _renderModule();
+ if(filmModule==='Projects'){const row=document.createElement('div');
+  row.innerHTML='<div class="section-head"><h2 style="font-size:20px">Film templates</h2></div>'+
+   '<div class="chips">'+Object.keys(TEMPLATES).map(t=>`<button data-template="${t}">${t}</button>`).join('')+'</div>';
+  P.append(row);
+  row.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>loadTemplate(b.dataset.template))}
+ if(filmModule==='Editor'){const b=document.createElement('button');b.className='pill';
+  b.textContent='⬇ Subtitles (.srt)';b.style.marginTop='12px';
+  b.onclick=()=>{filmModule='Script';renderModule();$('#scSrt').click()};P.append(b)}
+};
+MODULES.push('Script','Grade','Distribute');
+$('#filmRail').innerHTML=MODULES.map(m=>`<button data-module="${m}" class="${m===filmModule?'active':''}">${m}</button>`).join('');
+syncInspector();renderModule();
+
+
+/* ---- v7: Score, Poster, Producer, Lens, Trailer ---- */
+film.lens=film.lens||35;
+const lensRow=document.createElement('div');
+lensRow.innerHTML='<label>LENS <span id="lensVal" style="color:#a78bfa">35mm</span></label>'+
+ '<input type="range" id="inspLens" min="14" max="135" step="1" value="'+film.lens+'">';
+$('#inspShoot').before(lensRow);
+$('#inspLens').oninput=e=>{film.lens=+e.target.value;
+ $('#lensVal').textContent=film.lens+'mm · '+(film.lens<24?'Ultra wide':film.lens<40?'Wide':film.lens<70?'Natural':film.lens<100?'Portrait':'Telephoto');
+ saveFilm();drawFilmFrame(0)};
+$('#lensVal').textContent=film.lens+'mm';
+const _draw2=drawFilmFrame;
+drawFilmFrame=function(t){_draw2(t);const cv=$('#filmCanvas'),x=cv.getContext('2d');
+ x.fillStyle='rgba(255,255,255,.8)';x.font='400 24px ui-monospace,monospace';
+ x.textAlign='right';x.fillText(film.lens+'mm · f/2.8',cv.width-44,54);x.textAlign='left'};
+
+/* Generative score with WebAudio */
+let scoreCtx=null,scoreTimer=null,scoreNodes=[];
+const MOODS={'Devotional':{root:130.81,scale:[0,2,4,7,9,12],tempo:72,wave:'sine'},
+ 'Thriller':{root:98,scale:[0,1,5,6,10,12],tempo:96,wave:'triangle'},
+ 'Epic':{root:110,scale:[0,2,3,7,8,12],tempo:84,wave:'sawtooth'},
+ 'Romance':{root:146.83,scale:[0,2,4,5,9,12],tempo:66,wave:'sine'},
+ 'Mass Entry':{root:87.31,scale:[0,3,5,7,10,12],tempo:120,wave:'square'}};
+function stopScore(){if(scoreTimer)clearInterval(scoreTimer);scoreTimer=null;
+ scoreNodes.forEach(n=>{try{n.stop()}catch(e){}});scoreNodes=[]}
+function playScore(moodName){stopScore();
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('Audio not supported here');return}
+ scoreCtx=scoreCtx||new AC();scoreCtx.resume();
+ const m=MOODS[moodName],master=scoreCtx.createGain();master.gain.value=.16;master.connect(scoreCtx.destination);
+ const drone=scoreCtx.createOscillator(),dg=scoreCtx.createGain();
+ drone.type='sine';drone.frequency.value=m.root/2;dg.gain.value=.5;
+ drone.connect(dg);dg.connect(master);drone.start();scoreNodes.push(drone);
+ let step=0;const beat=60000/m.tempo;
+ scoreTimer=setInterval(()=>{const t=scoreCtx.currentTime;
+  const note=m.scale[Math.floor(Math.random()*m.scale.length)];
+  const o=scoreCtx.createOscillator(),g=scoreCtx.createGain();
+  o.type=m.wave;o.frequency.value=m.root*Math.pow(2,note/12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.04);
+  g.gain.exponentialRampToValueAtTime(.0001,t+beat/1000*1.8);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+beat/1000*2);scoreNodes.push(o);
+  if(step%4===0){const d=scoreCtx.createOscillator(),dg2=scoreCtx.createGain();
+   d.type='sine';d.frequency.setValueAtTime(120,t);d.frequency.exponentialRampToValueAtTime(45,t+.18);
+   dg2.gain.setValueAtTime(.9,t);dg2.gain.exponentialRampToValueAtTime(.0001,t+.22);
+   d.connect(dg2);dg2.connect(master);d.start(t);d.stop(t+.25);scoreNodes.push(d)}
+  step++},beat);
+ toast(moodName+' score playing')}
+
+function makePoster(){const c=document.createElement('canvas');c.width=900;c.height=1350;
+ const x=c.getContext('2d');const shot=film.shots[selShot]||film.shots[0];
+ const art=drawArt(shot?shot.prompt:film.name,'Devotional','3:4');
+ x.drawImage(art,0,0,900,1350);
+ const g=x.createLinearGradient(0,700,0,1350);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.92)');
+ x.fillStyle=g;x.fillRect(0,700,900,650);
+ x.fillStyle='#c8f31d';x.font='700 30px sans-serif';x.textAlign='center';
+ x.fillText('DIRECTOR K PRESENTS',450,960);
+ x.fillStyle='#fff';x.font='400 84px Georgia,serif';
+ const words=film.name.toUpperCase().split(' ');let lines=[],line='';
+ words.forEach(w=>{if((line+' '+w).length>14){lines.push(line);line=w}else line=line?line+' '+w:w});
+ lines.push(line);lines.slice(0,3).forEach((l,i)=>x.fillText(l,450,1060+i*92));
+ x.font='400 28px sans-serif';x.fillStyle='rgba(255,255,255,.85)';
+ x.fillText((film.sound[0]||{line:'A film by Director K'}).line.slice(0,52),450,1245);
+ x.font='700 24px sans-serif';x.fillStyle='#a78bfa';
+ x.fillText('AI CINEMA · TAMIL SOUL',450,1300);return c}
+
+const _render3=renderModule;
+renderModule=function(){const P=$('#filmPanel');
+ const head=m=>{$('#filmCrumb').textContent=m;
+  $$('#filmRail button').forEach(b=>b.classList.toggle('active',b.dataset.module===m))};
+ if(filmModule==='Score'){head('Score');
+  P.innerHTML='<div class="chips">'+Object.keys(MOODS).map(m=>`<button data-mood="${m}">${m}</button>`).join('')+
+   '</div><div class="row" style="margin-top:14px"><button class="pill" id="scoreStop">■ Stop score</button></div>'+
+   '<p class="hint" style="text-align:left;margin-top:12px">Generative score plays live in your browser — drone, melody and percussion in the mood you pick. Try Devotional under your temple shots.</p>';
+  P.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>playScore(b.dataset.mood));
+  $('#scoreStop').onclick=()=>{stopScore();toast('Score stopped')};return}
+ if(filmModule==='Poster'){head('Poster');
+  P.innerHTML='<div id="posterBox" style="max-width:340px;margin:0 auto"></div>'+
+   '<div class="row" style="justify-content:center;margin-top:16px"><button class="cta" id="posterDl">⬇ Download poster</button>'+
+   '<button class="pill" id="posterNew">New frame</button></div>';
+  const poster=makePoster();poster.style.cssText='width:100%;border-radius:14px;border:1px solid var(--line)';
+  $('#posterBox').append(poster);
+  $('#posterDl').onclick=()=>{const a=document.createElement('a');
+   a.href=poster.toDataURL('image/jpeg',.92);a.download='director-k-poster.jpg';a.click();toast('Poster downloaded')};
+  $('#posterNew').onclick=()=>{selShot=(selShot+1)%film.shots.length;syncInspector();renderModule()};return}
+ if(filmModule==='Producer'){head('Producer');
+  const rows=film.shots.map((s,i)=>{const m=MODELS.find(x=>x.name===s.model)||{cost:80};
+   return [i+1,s.model,m.cost,s.done?'Done':'Pending']});
+  const total=rows.reduce((a,r)=>a+r[2],0),pending=rows.filter(r=>r[3]==='Pending').reduce((a,r)=>a+r[2],0);
+  const secs=film.shots.reduce((a,s)=>a+(+s.duration||5),0);
+  P.innerHTML='<div class="list">'+rows.map(r=>`<div class="list-card"><span class="icon">${r[0]}</span>
+   <span><h3>Shot ${r[0]} · ${esc(r[1])}</h3><p>${r[3]}</p></span><span class="score"><b>✦ ${r[2]}</b></span></div>`).join('')+
+   `<div class="list-card"><span class="icon">◆</span><span><h3>Budget</h3>
+    <p>${film.shots.length} shots · ${secs}s runtime · ${pending} credits to finish</p></span>
+    <span class="score"><b>✦ ${total}</b></span></div>
+    <div class="list-card"><span class="icon">₹</span><span><h3>Estimated provider cost</h3>
+    <p>At ~₹2 per credit, finishing this film ≈ ₹${pending*2}</p></span>
+    <span class="score"><b>₹${total*2}</b></span></div></div>
+    <p class="hint" style="text-align:left;margin-top:12px">Demo credits are free here. Real provider pricing applies when you connect an API.</p>`;return}
+ _render3();
+ if(filmModule==='Editor'){const b=document.createElement('button');b.className='cta';
+  b.textContent='▶ Play trailer';b.style.marginTop='12px';b.style.marginLeft='10px';
+  b.onclick=async()=>{toast('Trailer: '+film.name);
+   for(let i=0;i<Math.min(4,film.shots.length);i++){selShot=i;syncInspector();$('#filmPlay').click();
+    await new Promise(r=>setTimeout(r,2600))}
+   const cv=$('#filmCanvas'),x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+   x.fillStyle='#fff';x.font='400 72px Georgia,serif';x.textAlign='center';
+   x.fillText(film.name.toUpperCase(),cv.width/2,cv.height/2);
+   x.font='700 30px sans-serif';x.fillStyle='#c8f31d';
+   x.fillText('DIRECTOR K · COMING SOON',cv.width/2,cv.height/2+70);x.textAlign='left'};
+  P.append(b)}
+};
+MODULES.push('Score','Poster','Producer');
+$('#filmRail').innerHTML=MODULES.map(m=>`<button data-module="${m}" class="${m===filmModule?'active':''}">${m}</button>`).join('');
+syncInspector();renderModule();
+
+
+/* ---- v8: Dialogue, Continuity, Festival, Thumbnail ---- */
+film.dialogue=film.dialogue||[
+ {who:(film.characters[0]||{name:'Hero'}).name,line:'I did not come this far to turn back.'},
+ {who:'Elder',line:'Then climb, child. The dawn is waiting.'},
+ {who:(film.characters[0]||{name:'Hero'}).name,line:'Every step is a prayer.'}];
+function continuityReport(){const issues=[];let score=100;
+ film.shots.forEach((s,i)=>{if(!s.prompt||s.prompt.length<18){issues.push('Shot '+(i+1)+': prompt too thin — add subject, light, mood');score-=8}
+  if(!s.done){issues.push('Shot '+(i+1)+': not shot yet');score-=4}});
+ const motions=new Set(film.shots.map(s=>s.motion));
+ if(motions.size<3){issues.push('Camera language repeats — vary your moves');score-=10}
+ const lights=new Set(film.shots.map(s=>s.lighting));
+ if(lights.size>4){issues.push('Lighting jumps between '+lights.size+' looks — check continuity');score-=8}
+ if(!film.characters.length){issues.push('No characters defined — consistency will drift');score-=12}
+ if(!film.sound.length){issues.push('No sound lines — film will feel empty');score-=8}
+ const hook=film.shots[0];
+ const hookScore=hook?Math.min(100,40+(hook.motion.includes('push')||hook.motion.includes('Crash')?25:10)+
+  (hook.prompt.length>40?20:5)+(hook.done?15:0)):0;
+ return{score:Math.max(0,score),issues,hookScore}}
+function festivalPack(){const secs=film.shots.reduce((a,s)=>a+(+s.duration||5),0);
+ return film.name.toUpperCase()+'\nA film by Director K\n\nSYNOPSIS\n'+
+ ((film.scenes[0]||{desc:'A journey begins'}).desc)+'. '+((film.sound[0]||{line:''}).line)+
+ '\n\nDIRECTOR STATEMENT\nI make AI cinema with a Tamil soul. Every frame of '+film.name+
+ ' was directed shot by shot — camera, light and sound chosen the way I would on a real set. '+
+ 'Technology changes; storytelling does not.\n\nTECHNICAL\nRuntime: '+secs+'s · 24 FPS · 4K · 2.39:1\n'+
+ 'Models: '+[...new Set(film.shots.map(s=>s.model))].join(', ')+'\nGrade: '+(film.grade||'Devotional Gold')+
+ '\nCharacters: '+film.characters.map(c=>c.name).join(', ')+'\n\nCONTACT\nDirector K · @idirectork'}
+function makeThumbnail(){const c=document.createElement('canvas');c.width=1280;c.height=720;
+ const x=c.getContext('2d');const shot=film.shots[selShot]||film.shots[0];
+ x.drawImage(drawArt(shot?shot.prompt:film.name,'Cinematic','16:9'),0,0,1280,720);
+ const g=x.createLinearGradient(0,380,0,720);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');
+ x.fillStyle=g;x.fillRect(0,380,1280,340);
+ x.fillStyle='#c8f31d';x.font='900 92px sans-serif';x.textAlign='left';
+ const title=film.name.toUpperCase();const words=title.split(' ');let lines=[],line='';
+ words.forEach(w=>{if((line+' '+w).length>16){lines.push(line);line=w}else line=line?line+' '+w:w});
+ lines.push(line);lines.slice(0,2).forEach((l,i)=>x.fillText(l,56,560+i*96));
+ x.fillStyle='#fff';x.font='700 36px sans-serif';
+ x.fillText('AI FILM · DIRECTOR K',58,690);return c}
+
+const _render4=renderModule;
+renderModule=function(){const P=$('#filmPanel');
+ const head=m=>{$('#filmCrumb').textContent=m;
+  $$('#filmRail button').forEach(b=>b.classList.toggle('active',b.dataset.module===m))};
+ if(filmModule==='Dialogue'){head('Dialogue');
+  P.innerHTML='<div class="list">'+film.dialogue.map((d,i)=>`<button class="list-card" data-line="${i}">
+   <span class="icon">${esc(d.who[0]||'?')}</span><span><h3>${esc(d.who)}</h3><p>"${esc(d.line)}"</p></span>
+   <span class="go">▶</span></button>`).join('')+'</div>'+
+   `<div class="row" style="margin-top:14px"><input type="text" id="dlgWho" placeholder="Character" style="flex:0 1 160px">
+    <input type="text" id="dlgLine" placeholder="Dialogue line">
+    <button class="cta" id="dlgAdd">Add</button>
+    <button class="pill" id="dlgPlay">▶ Play scene</button></div>`;
+  const pitches={};film.dialogue.forEach(d=>{if(!(d.who in pitches))pitches[d.who]=0.75+Object.keys(pitches).length*0.35});
+  P.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{const d=film.dialogue[+b.dataset.line];
+   speak({script:d.line,voice:0,speed:.95,pitch:pitches[d.who]||1,language:'English'})});
+  $('#dlgAdd').onclick=()=>{const who=$('#dlgWho').value.trim(),line=$('#dlgLine').value.trim();
+   if(!who||!line){toast('Add character and line');return}
+   film.dialogue.push({who,line});saveFilm();renderModule()};
+  $('#dlgPlay').onclick=async()=>{for(const d of film.dialogue){
+   speak({script:d.line,voice:0,speed:.95,pitch:pitches[d.who]||1,language:'English'});
+   await new Promise(r=>setTimeout(r,Math.max(1600,d.line.length*75)))}};return}
+ if(filmModule==='Continuity'){head('Continuity');const r=continuityReport();
+  P.innerHTML=`<div class="model-grid" style="grid-template-columns:1fr 1fr">
+   <div class="model-card"><div class="kind">Continuity score</div><h3 style="font-size:44px">${r.score}</h3>
+   <div class="progress"><i style="width:${r.score}%"></i></div></div>
+   <div class="model-card"><div class="kind">First-2-seconds hook</div><h3 style="font-size:44px">${r.hookScore}</h3>
+   <div class="progress"><i style="width:${r.hookScore}%"></i></div></div></div>
+   <div class="list" style="margin-top:16px">${r.issues.length?r.issues.map(i=>
+    `<div class="list-card"><span class="icon">!</span><span><p>${esc(i)}</p></span></div>`).join('')
+    :'<div class="empty">Clean film. No continuity issues.</div>'}</div>`;return}
+ if(filmModule==='Festival'){head('Festival');
+  P.innerHTML=`<div class="row"><button class="cta" id="festDl">⬇ Submission pack</button>
+   <button class="pill" id="festCopy">Copy synopsis</button></div>
+   <div class="field"><label>Festival submission</label>
+   <textarea id="festText" rows="15" style="font-family:ui-monospace,monospace">${esc(festivalPack())}</textarea></div>`;
+  $('#festDl').onclick=()=>download(film.name.replace(/\s+/g,'-').toLowerCase()+'-festival-pack.txt',$('#festText').value);
+  $('#festCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#festText').value);toast('Copied')}
+   catch(e){toast('Copy blocked — long-press')}};return}
+ if(filmModule==='Thumbnail'){head('Thumbnail');
+  P.innerHTML='<div id="thumbBox"></div><div class="row" style="justify-content:center;margin-top:16px">'+
+   '<button class="cta" id="thumbDl">⬇ Download thumbnail</button>'+
+   '<button class="pill" id="thumbNew">New frame</button></div>'+
+   '<p class="hint">1280×720 · YouTube ready</p>';
+  const th=makeThumbnail();th.style.cssText='width:100%;border-radius:14px;border:1px solid var(--line)';
+  $('#thumbBox').append(th);
+  $('#thumbDl').onclick=()=>{const a=document.createElement('a');
+   a.href=th.toDataURL('image/jpeg',.92);a.download='director-k-thumbnail.jpg';a.click();toast('Thumbnail downloaded')};
+  $('#thumbNew').onclick=()=>{selShot=(selShot+1)%film.shots.length;syncInspector();renderModule()};return}
+ _render4()};
+MODULES.push('Dialogue','Continuity','Festival','Thumbnail');
+$('#filmRail').innerHTML=MODULES.map(m=>`<button data-module="${m}" class="${m===filmModule?'active':''}">${m}</button>`).join('');
+syncInspector();renderModule();
+
+</script>
+</body></html>
