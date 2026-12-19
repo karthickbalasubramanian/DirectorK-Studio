@@ -1657,5 +1657,68 @@ renderModule=function(){_render6();
 })();
 syncInspector();renderModule();
 
+
+/* ---- v12: character reference, real shoot-all, installable app ---- */
+film.charRefs=film.charRefs||{};
+const _render7=renderModule;
+renderModule=function(){_render7();const P=$('#filmPanel');
+ if(filmModule==='Characters'){
+  const box=document.createElement('div');
+  box.innerHTML='<div class="field" style="margin-top:18px"><label>Character reference photos (consistency)</label></div>'+
+   film.characters.map((c,i)=>'<div class="row" style="align-items:center;margin-bottom:10px">'+
+    (film.charRefs[c.name]?'<img src="'+film.charRefs[c.name]+'" style="width:56px;height:56px;object-fit:cover;border-radius:12px">':'<span class="icon">'+esc(c.name[0]||'?')+'</span>')+
+    '<b>@'+esc(c.name.replace(/\s+/g,''))+'</b>'+
+    '<label class="pill" style="cursor:pointer">Upload reference<input type="file" accept="image/*" hidden data-ref="'+i+'"></label></div>').join('')+
+   '<p class="hint">Use @Name in shot prompts. Reference is stored on this device and sent with real renders.</p>';
+  P.append(box);
+  box.querySelectorAll('[data-ref]').forEach(inp=>inp.onchange=()=>{
+   const f=inp.files[0];if(!f)return;
+   const img=new Image();img.onload=()=>{
+    const tc=document.createElement('canvas');const s=Math.min(1,512/img.width);
+    tc.width=img.width*s;tc.height=img.height*s;
+    tc.getContext('2d').drawImage(img,0,0,tc.width,tc.height);
+    film.charRefs[film.characters[+inp.dataset.ref].name]=tc.toDataURL('image/jpeg',.8);
+    saveFilm();renderModule();toast('Reference saved for consistency')};
+   img.src=URL.createObjectURL(f)})}
+ if(filmModule==='Shoot'){
+  const box=document.createElement('div');box.className='row';box.style.marginTop='16px';
+  box.innerHTML='<button class="cta" id="shootAllReal">Shoot all shots for real (fal)</button>'+
+   '<span class="hint" id="shootAllMsg">'+(falKey()?'Real rendering on — bills your fal balance per shot':'Save a fal key in More to enable')+'</span>'+
+   '<div class="list" id="shootAllOut" style="width:100%"></div>';
+  P.append(box);
+  $('#shootAllReal').onclick=async()=>{
+   if(!falKey()){toast('Save your fal key in More first');return}
+   const msg=$('#shootAllMsg'),out=$('#shootAllOut');out.innerHTML='';
+   for(let i=0;i<film.shots.length;i++){const s=film.shots[i];
+    msg.textContent='Rendering shot '+(i+1)+' of '+film.shots.length+'…';
+    try{const endpoint=FAL_ENDPOINTS[s.model]||'bytedance/seedance-2.5/flash/text-to-video';
+     const refs=Object.values(film.charRefs||{});
+     const input={prompt:s.prompt+', camera: '+s.motion+', lighting: '+s.lighting,
+      duration:String(s.duration||5),aspect_ratio:s.ratio==='2.39:1'?'16:9':s.ratio,resolution:'720p'};
+     if(refs.length&&endpoint.includes('seedance'))input.image_urls=refs.slice(0,3);
+     const res=await falRun(endpoint,input,st=>{msg.textContent='Shot '+(i+1)+': '+st});
+     const url=res.video&&res.video.url;
+     s.done=true;s.videoUrl=url;saveFilm();
+     out.insertAdjacentHTML('beforeend','<div class="list-card"><span class="icon">✓</span><span><h3>Shot '+(i+1)+'</h3><p>'+esc(s.prompt.slice(0,80))+'</p></span><a class="go" href="'+url+'" target="_blank" rel="noopener">MP4</a></div>');
+    }catch(e){out.insertAdjacentHTML('beforeend','<div class="list-card"><span class="icon">!</span><span><h3>Shot '+(i+1)+' failed</h3><p>'+esc(e.message)+'</p></span></div>')}}
+   msg.textContent='Shoot complete 🎬';syncInspector();renderStrip&&renderStrip()}}
+};
+/* installable: manifest + icons via data URI */
+(function(){
+ const icon='data:image/svg+xml,'+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0a0a0f"/><text x="256" y="330" font-size="240" text-anchor="middle" fill="#c8f31d" font-family="sans-serif" font-weight="900">K</text></svg>');
+ const manifest={name:'Director K Studio',short_name:'Director K',display:'standalone',
+  background_color:'#0a0a0f',theme_color:'#0a0a0f',start_url:'.',
+  icons:[{src:icon,sizes:'512x512',type:'image/svg+xml'}]};
+ const link=document.createElement('link');link.rel='manifest';
+ link.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));
+ document.head.append(link);
+ const apple=document.createElement('link');apple.rel='apple-touch-icon';apple.href=icon;
+ document.head.append(apple);
+ const meta=document.createElement('meta');meta.name='apple-mobile-web-app-capable';meta.content='yes';
+ document.head.append(meta);
+})();
+syncInspector();renderModule();
+
 </script>
 </body></html>
