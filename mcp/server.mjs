@@ -93,4 +93,28 @@ server.tool("voice_script", "Write a voiceover script in the requested language 
     `Line 2 (rising): "This is ${topic} — told the Director K way."\n` +
     `Line 3 (powerful, pause before): "Cinema is not made. It is revealed."`));
 
+server.tool("split_script", "Split a script into cinematic shots using a local Ollama agent (OLLAMA_HOST, OLLAMA_MODEL env), with built-in fallback",
+  { script: z.string().min(20), shots: z.number().int().min(3).max(16).default(8) },
+  async ({ script, shots }) => {
+    const host = process.env.OLLAMA_HOST || "http://localhost:11434";
+    const model = process.env.OLLAMA_MODEL || "llama3.1";
+    try {
+      const r = await fetch(host.replace(/\/$/, "") + "/api/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, stream: false, messages: [
+          { role: "system", content: "You are a film script breakdown agent. Reply only with lines: SHOT | camera motion | lighting | visual prompt" },
+          { role: "user", content: `Split into ${shots} cinematic shots:\n\n` + script.slice(0, 6000) }] }) });
+      if (!r.ok) throw new Error("Ollama " + r.status);
+      const j = await r.json();
+      return text("[Ollama " + model + "]\n" + j.message.content);
+    } catch (e) {
+      const parts = script.split(/\n\s*\n|(?=INT\.|EXT\.)/).map(x => x.trim()).filter(x => x.length > 12);
+      const motions = ["Slow push in","Pan right","Crane up","Tracking shot","Handheld","Static frame","Orbit","Crash zoom"];
+      const lights = ["Dramatic Noir","Devotional Gold","Natural Dawn","Neon Night","Teal & Orange"];
+      const lines = (parts.length ? parts : [script]).slice(0, shots).map((x, i) =>
+        `SHOT ${i + 1} | ${motions[i % motions.length]} | ${lights[i % lights.length]} | ` + x.replace(/\s+/g, " ").slice(0, 180));
+      return text("[Built-in splitter — Ollama unreachable: " + e.message + "]\n" + lines.join("\n"));
+    }
+  });
+
 await server.connect(new StdioServerTransport());

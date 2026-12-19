@@ -1581,5 +1581,81 @@ MODULES.push('Splitter');
 $('#filmRail').innerHTML=MODULES.map(m=>'<button data-module="'+m+'" class="'+(m===filmModule?'active':'')+'">'+m+'</button>').join('');
 syncInspector();renderModule();
 
+
+/* ---- v11: splitter inside existing frameworks, no new interface ---- */
+MODULES.splice(MODULES.indexOf('Splitter'),1);
+$('#filmRail').innerHTML=MODULES.map(m=>'<button data-module="'+m+'" class="'+(m===filmModule?'active':'')+'">'+m+'</button>').join('');
+function applySplit(shots,msgEl){
+ if(!shots.length){if(msgEl)msgEl.textContent='No shots found — add more script';return 0}
+ film.shots=shots.map(s=>({prompt:s.prompt,strength:.85,motion:s.motion,
+  lighting:s.lighting,ratio:'2.39:1',model:'Seedance 2.5',duration:5,done:false}));
+ selShot=0;saveFilm();syncInspector();
+ if(msgEl)msgEl.textContent=shots.length+' shots loaded into Film Studio ✓';
+ toast(shots.length+' shots split and loaded 🎬');return shots.length}
+async function splitScript(text,useOllama,msgEl){
+ if(useOllama){
+  if(msgEl)msgEl.textContent='Ollama agent splitting…';
+  try{const out=await ollamaChat('Split this script into 6-10 cinematic shots:\n\n'+text.slice(0,6000));
+   const shots=parseSplit(out);
+   if(shots.length)return applySplit(shots,msgEl);
+   throw new Error('empty split')}
+  catch(e){if(msgEl)msgEl.textContent='Ollama unreachable — built-in splitter used'}}
+ return applySplit(builtinSplit(text),msgEl)}
+/* Script module (existing): split controls under the screenplay */
+const _render6=renderModule;
+renderModule=function(){_render6();
+ if(filmModule==='Script'){
+  const P=$('#filmPanel');
+  const box=document.createElement('div');
+  box.innerHTML=`<div class="field" style="margin-top:18px">
+   <label>Split a script into shots (Ollama agent / built-in)</label>
+   <textarea id="scriptSplitText" rows="6" placeholder="Paste your full script or story here…"></textarea></div>
+   <div class="row"><button class="cta" id="scriptSplitOllama">Split with Ollama</button>
+   <button class="pill" id="scriptSplitBuiltin">Split built-in</button>
+   <span class="hint" id="scriptSplitMsg"></span></div>`;
+  P.append(box);
+  const go=use=>{const t=$('#scriptSplitText').value.trim();
+   if(!t){toast('Paste your script first');return}
+   splitScript(t,use,$('#scriptSplitMsg'))};
+  $('#scriptSplitOllama').onclick=()=>go(true);
+  $('#scriptSplitBuiltin').onclick=()=>go(false)}};
+/* Cinematic Agent (existing): split the brief/script */
+(function(){
+ const run=$('#agentRun');if(!run)return;
+ const row=run.parentElement;
+ const b1=document.createElement('button');b1.className='pill';
+ b1.textContent='Split script with Ollama';
+ const b2=document.createElement('button');b2.className='pill';
+ b2.textContent='Split built-in';
+ const msg=document.createElement('span');msg.className='hint';
+ row.append(b1,b2,msg);
+ const go=use=>{const t=$('#agentBrief').value.trim();
+  if(!t){toast('Paste your script or brief first');return}
+  splitScript(t,use,msg)};
+ b1.onclick=()=>go(true);b2.onclick=()=>go(false);
+})();
+/* Supercomputer (existing): uploaded script can be split */
+(function(){
+ const input=$('#superFile');if(!input)return;
+ input.addEventListener('change',()=>{
+  setTimeout(()=>{const q=$('#superQueue');if(!q||$('#superSplit'))return;
+   const f=input.files[0];if(!f)return;
+   const b=document.createElement('button');b.className='pill';b.id='superSplit';
+   b.textContent='Split script into shots';
+   q.after(b);
+   b.onclick=async()=>{const t=await f.text().catch(()=>'');
+    if(!t||t.length<20){toast('Upload a script text file to split');return}
+    splitScript(t,true,null)}},300)});
+})();
+/* MCP (existing): show splitter tool in the tools list */
+(function(){
+ const view=$('#view-mcp');if(!view||$('#mcpSplitNote'))return;
+ const note=document.createElement('p');note.className='hint';note.id='mcpSplitNote';
+ note.style.cssText='text-align:center;margin-top:14px';
+ note.textContent='Tools include split_script — Ollama-powered script breakdown (set OLLAMA_HOST / OLLAMA_MODEL), with built-in fallback.';
+ view.append(note);
+})();
+syncInspector();renderModule();
+
 </script>
 </body></html>
