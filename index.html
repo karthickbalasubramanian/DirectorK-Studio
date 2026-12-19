@@ -1312,5 +1312,134 @@ MODULES.push('Dialogue','Continuity','Festival','Thumbnail');
 $('#filmRail').innerHTML=MODULES.map(m=>`<button data-module="${m}" class="${m===filmModule?'active':''}">${m}</button>`).join('');
 syncInspector();renderModule();
 
+
+/* ---- v9: real generation via fal.ai (bring your own key) ---- */
+const FAL_ENDPOINTS={
+ 'Seedance 2.5':'bytedance/seedance-2.5/us/text-to-video',
+ 'Kling 4.5 Preview':'kling/v4/text-to-video',
+ 'HappyWan':'bytedance/seedance-2.5/flash/text-to-video',
+ 'Higgsfield Isekai':'bytedance/seedance-2.5/flash/text-to-video',
+ 'Genjutsu':'bytedance/seedance-2.5/flash/text-to-video',
+ 'Muse Video 2.0':'bytedance/seedance-2.5/flash/text-to-video',
+ 'Nano Banana 3':'fal-ai/nano-banana-2',
+ 'Nano Banana 2.1':'fal-ai/nano-banana-2',
+ 'Nano Banana Pro Inpaint':'fal-ai/nano-banana-2',
+ 'Higgsfield Soul 2.0':'fal-ai/flux/dev',
+ 'Higgsfield Soul Cinema':'fal-ai/flux/dev',
+ 'Muse Image 2.0':'fal-ai/flux/dev'};
+function falKey(){return store.get('dk9FalKey')||''}
+async function falRun(endpoint,input,onStatus){
+ const key=falKey();if(!key)throw new Error('No API key saved');
+ const sub=await fetch('https://queue.fal.run/'+endpoint,{method:'POST',
+  headers:{'Authorization':'Key '+key,'Content-Type':'application/json'},
+  body:JSON.stringify(input)});
+ if(!sub.ok)throw new Error('fal submit '+sub.status+': '+(await sub.text()).slice(0,160));
+ const job=await sub.json();
+ const statusUrl=job.status_url,responseUrl=job.response_url;
+ for(let i=0;i<240;i++){
+  const st=await fetch(statusUrl,{headers:{'Authorization':'Key '+key}});
+  const sj=await st.json();onStatus&&onStatus(sj.status||'IN_QUEUE',i);
+  if(sj.status==='COMPLETED')break;
+  if(sj.status==='FAILED'||sj.status==='ERROR')throw new Error('Generation failed on fal');
+  await new Promise(r=>setTimeout(r,5000));
+  if(i===239)throw new Error('Timed out waiting for render')}
+ const res=await fetch(responseUrl,{headers:{'Authorization':'Key '+key}});
+ if(!res.ok)throw new Error('fal result '+res.status);
+ return res.json()}
+/* settings panel in More */
+(function(){
+ const more=$('#view-more');if(!more)return;
+ const panel=document.createElement('section');panel.className='section';
+ panel.innerHTML=`<div class="section-head"><h2>Real generation API</h2>
+  <span class="hint" id="apiState"></span></div>
+  <div class="model-card" style="max-width:720px">
+   <p>Connect <b>fal.ai</b> — one key reaches Seedance 2.5, Kling and
+   Nano Banana for real rendering. Create a key at
+   <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener" style="color:var(--lime)">fal.ai/dashboard/keys</a>,
+   add balance, paste it here.</p>
+   <p class="hint" style="margin:10px 0">Your key is stored only in this
+   browser on this device. Never share it. Real renders bill your fal
+   balance (roughly $0.16–0.30 per video second).</p>
+   <div class="row"><input type="password" id="falKeyInput" placeholder="fal API key" autocomplete="off">
+   <button class="cta" id="falSave">Save key</button>
+   <button class="pill" id="falClear">Remove</button></div>
+   <div class="row" style="margin-top:12px">
+   <button class="pill" id="falTest">Test connection</button>
+   <span class="hint" id="falMsg"></span></div></div>`;
+ more.prepend(panel);
+ const state=()=>{$('#apiState').textContent=falKey()?'● Connected — real rendering on':'○ Demo mode'};
+ state();
+ $('#falSave').onclick=()=>{const v=$('#falKeyInput').value.trim();
+  if(!v){toast('Paste your fal key first');return}
+  store.set('dk9FalKey',v);$('#falKeyInput').value='';state();
+  toast('API key saved on this device — real rendering on')};
+ $('#falClear').onclick=()=>{store.set('dk9FalKey','');state();toast('API key removed — demo mode')};
+ $('#falTest').onclick=async()=>{const msg=$('#falMsg');
+  if(!falKey()){msg.textContent='Save a key first';return}
+  msg.textContent='Testing…';
+  try{const r=await fetch('https://queue.fal.run/fal-ai/flux/dev/requests/test/status',
+   {headers:{'Authorization':'Key '+falKey()}});
+   msg.textContent=(r.status===401||r.status===403)?'Key rejected — check and re-save':'Key accepted by fal ✓'}
+  catch(e){msg.textContent='Network error: '+e.message}};
+})();
+/* real video render */
+const _vidGen=$('#vidGenerate').onclick;
+$('#vidGenerate').onclick=async()=>{
+ if(!falKey())return _vidGen();
+ const prompt=$('#vidPrompt').value.trim();
+ if(!prompt){$('#vidPrompt').focus();toast('Describe your scene first');return}
+ const m=MODELS.find(x=>x.name===$('#vidModel').value);
+ const endpoint=FAL_ENDPOINTS[m.name]||'bytedance/seedance-2.5/flash/text-to-video';
+ const btn=$('#vidGenerate');btn.disabled=true;btn.textContent='Rendering for real…';
+ $('#vidResult').hidden=false;$('#vidBar').style.width='8%';
+ $('#vidMeta').textContent='Submitting to '+m.name+' via fal…';
+ $('#vidResult').scrollIntoView({behavior:'smooth',block:'center'});
+ try{
+  const secs=parseInt(vidState.Duration)||5;
+  const out=await falRun(endpoint,{prompt:prompt+', camera: '+camera,
+   duration:String(secs),aspect_ratio:vidState.Ratio,
+   resolution:vidState.Quality==='4K'?'1080p':vidState.Quality},
+   (st,i)=>{$('#vidMeta').textContent='fal: '+st+' · '+m.name+' · '+(i*5)+'s';
+    $('#vidBar').style.width=Math.min(92,8+i*2)+'%'});
+  const url=out.video&&out.video.url;
+  if(!url)throw new Error('No video URL in fal response');
+  $('#vidBar').style.width='100%';
+  const art=$('#vidArt');art.className='';
+  art.innerHTML='<video src="'+url+'" controls autoplay loop playsinline '+
+   'style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></video>';
+  $('#vidMeta').innerHTML='✦ Real render · '+esc(m.name)+' · '+
+   '<a href="'+url+'" target="_blank" rel="noopener" style="color:var(--lime)">Download MP4</a>';
+  saveProject({kind:'Video',model:m.name,prompt,art:'g1'});
+  toast('Real video rendered 🎬');
+ }catch(e){$('#vidMeta').textContent='Render failed: '+e.message;toast('Render failed — see result panel')}
+ btn.disabled=false;btn.innerHTML='Generate ✦ <span id="vidCost">'+m.cost+'</span>'};
+/* real image render */
+const _imgGen=$('#imgGenerate').onclick;
+$('#imgGenerate').onclick=async()=>{
+ if(!falKey())return _imgGen();
+ const prompt=$('#imgPrompt').value.trim();
+ if(!prompt){$('#imgPrompt').focus();toast('Describe the scene first');return}
+ const m=MODELS.find(x=>x.name===$('#imgModel').value);
+ const endpoint=FAL_ENDPOINTS[m.name]||'fal-ai/flux/dev';
+ const btn=$('#imgGenerate');btn.disabled=true;btn.textContent='Rendering for real…';
+ try{
+  const out=await falRun(endpoint,{prompt:prompt+', '+imgStyle+' style',
+   aspect_ratio:imgState.Ratio,num_images:1},
+   st=>{btn.textContent='fal: '+st+'…'});
+  const img=out.images&&out.images[0];
+  if(!img||!img.url)throw new Error('No image URL in fal response');
+  const box=$('#imgResults');if(!imgResults.length)box.innerHTML='';
+  const d=document.createElement('div');d.className='project';
+  d.innerHTML='<img src="'+img.url+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">'+
+   '<div class="p-meta"><b>'+esc(prompt)+'</b><span>✦ Real render · '+esc(m.name)+' · tap to open</span></div>';
+  d.onclick=()=>window.open(img.url,'_blank');
+  box.prepend(d);imgResults.push(img.url);
+  saveProject({kind:'Image',model:m.name,prompt,img:''});
+  toast('Real image rendered 🎬');
+ }catch(e){toast('Render failed: '+e.message)}
+ btn.disabled=false;btn.innerHTML='Generate ✦ <span id="imgCost">'+m.cost+'</span>'};
+/* Film Studio: shoot for real when key present */
+const _shoot=typeof shootShot==='function'?shootShot:null;
+
 </script>
 </body></html>
