@@ -1441,5 +1441,145 @@ $('#imgGenerate').onclick=async()=>{
 /* Film Studio: shoot for real when key present */
 const _shoot=typeof shootShot==='function'?shootShot:null;
 
+
+/* ---- v10: All-menu, Ollama script splitter, supercomputer upload ---- */
+/* 1) Full menu so every studio is reachable on iPhone */
+(function(){
+ const bar=document.createElement('div');
+ bar.id='allMenu';bar.style.cssText='display:none;position:fixed;inset:0;z-index:90;background:rgba(5,5,8,.97);padding:22px;overflow:auto';
+ bar.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center">'+
+  '<b style="font-size:22px">All Studios</b><button class="pill" id="allClose">✕ Close</button></div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px">'+
+  VIEWS.map(v=>'<button class="model-card" data-allview="'+v[0]+'" style="text-align:left;cursor:pointer"><h3>'+v[1]+'</h3></button>').join('')+
+  '</div><p class="hint" style="margin-top:16px">Film Studio has 21 modules including the Ollama Script Splitter.</p>';
+ document.body.append(bar);
+ const bn=$('#bottomNav');
+ bn.innerHTML=[['home','⌂','Home'],['film','🎬','Film'],['video','▶','Video'],['super','▦','Super'],['mcp','◆','MCP']]
+  .map(v=>'<button data-view="'+v[0]+'"><span>'+v[1]+'</span>'+v[2]+'</button>').join('')+
+  '<button id="allBtn"><span>☰</span>All</button>';
+ $('#allBtn').onclick=()=>{bar.style.display='block'};
+ $('#allClose').onclick=()=>{bar.style.display='none'};
+ bar.querySelectorAll('[data-allview]').forEach(b=>b.onclick=()=>{
+  bar.style.display='none';show(b.dataset.allview)});
+})();
+/* 2) Supercomputer inspiration upload */
+(function(){
+ const view=$('#view-super');if(!view)return;
+ const sec=document.createElement('section');sec.className='section';
+ sec.innerHTML=`<div class="section-head"><h2>Inspiration upload</h2>
+  <span class="hint">Feed the supercomputer</span></div>
+  <label class="drop" id="superDrop" style="display:block;cursor:pointer">
+   <input type="file" id="superFile" accept="image/*,video/*,.txt,.md,.fountain" hidden>
+   <b>⬆ Upload inspiration</b><p class="hint">Image, video or script — preview appears here,
+   then queue it as a render job.</p></label>
+  <div id="superPreview" style="margin-top:14px"></div>`;
+ const first=view.querySelector('.section');
+ if(first)first.after(sec);else view.append(sec);
+ $('#superFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  const box=$('#superPreview');const url=URL.createObjectURL(f);
+  let media='';
+  if(f.type.startsWith('image/'))media='<img src="'+url+'" style="width:100%;border-radius:14px">';
+  else if(f.type.startsWith('video/'))media='<video src="'+url+'" controls playsinline style="width:100%;border-radius:14px"></video>';
+  box.innerHTML=media+'<div class="row" style="margin-top:12px"><b>'+esc(f.name)+'</b>'+
+   '<button class="cta" id="superQueue">Queue on supercomputer</button></div>';
+  if(!media){f.text().then(t=>{box.insertAdjacentHTML('afterbegin',
+   '<textarea rows="8" readonly>'+esc(t.slice(0,4000))+'</textarea>')})}
+  $('#superQueue').onclick=()=>{const inp=$('#jobPrompt');
+   if(inp){inp.value='Inspired by '+f.name+' — cinematic render'}
+   const btn=$('#jobAdd');if(btn)btn.click();
+   toast('Inspiration queued on the supercomputer')}};
+})();
+/* 3) Ollama agent + script splitter */
+function ollamaCfg(){return{host:store.get('dk10OllamaHost')||'http://localhost:11434',
+ model:store.get('dk10OllamaModel')||'llama3.1'}}
+async function ollamaChat(prompt){
+ const c=ollamaCfg();
+ const r=await fetch(c.host.replace(/\/$/,'')+'/api/chat',{method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({model:c.model,stream:false,messages:[
+   {role:'system',content:'You are a film script breakdown agent. Reply only with lines in the format: SHOT | camera motion | lighting | visual prompt'},
+   {role:'user',content:prompt}]})});
+ if(!r.ok)throw new Error('Ollama '+r.status);
+ const j=await r.json();return j.message.content}
+function builtinSplit(text){
+ const parts=text.split(/\n\s*\n|(?=INT\.|EXT\.)/).map(s=>s.trim()).filter(s=>s.length>12);
+ const motions=['Slow push in','Pan right','Crane up','Tracking shot','Handheld','Static frame','Orbit','Crash zoom'];
+ const lights=['Dramatic Noir','Devotional Gold','Natural Dawn','Neon Night','Teal & Orange'];
+ return (parts.length?parts:[text]).slice(0,12).map((p,i)=>({
+  prompt:p.replace(/\s+/g,' ').slice(0,180),
+  motion:motions[i%motions.length],lighting:lights[i%lights.length]}))}
+function parseSplit(text){
+ return text.split('\n').filter(l=>l.includes('|')).map(l=>{
+  const p=l.split('|').map(s=>s.trim());
+  return{prompt:p[3]||p[p.length-1],motion:p[1]||'Slow push in',lighting:p[2]||'Dramatic Noir'}
+ }).filter(s=>s.prompt&&s.prompt.length>8)}
+(function(){
+ const more=$('#view-more');if(!more)return;
+ const c=ollamaCfg();
+ const panel=document.createElement('section');panel.className='section';
+ panel.innerHTML=`<div class="section-head"><h2>Ollama agent (open source)</h2>
+  <span class="hint" id="ollState"></span></div>
+  <div class="model-card" style="max-width:720px">
+   <p>Run a free local LLM with <b>Ollama</b> to split scripts into shots.
+   On your computer: install from ollama.com, then
+   <code>ollama pull llama3.1</code> and <code>ollama serve</code>.</p>
+   <p class="hint" style="margin:10px 0">On iPhone, Ollama must run on your
+   computer on the same Wi-Fi: start it with
+   <code>OLLAMA_HOST=0.0.0.0 OLLAMA_ORIGINS=* ollama serve</code> and enter
+   <code>http://YOUR-COMPUTER-IP:11434</code> below. No Ollama? The built-in
+   splitter in Film Studio works offline.</p>
+   <div class="row"><input type="text" id="ollHost" value="${esc(c.host)}" placeholder="http://localhost:11434">
+   <input type="text" id="ollModel" value="${esc(c.model)}" placeholder="llama3.1" style="flex:0 1 160px">
+   <button class="cta" id="ollSave">Save</button>
+   <button class="pill" id="ollTest">Test</button></div>
+   <p class="hint" id="ollMsg" style="margin-top:10px"></p></div>`;
+ more.prepend(panel);
+ $('#ollSave').onclick=()=>{store.set('dk10OllamaHost',$('#ollHost').value.trim());
+  store.set('dk10OllamaModel',$('#ollModel').value.trim()||'llama3.1');
+  toast('Ollama settings saved')};
+ $('#ollTest').onclick=async()=>{const m=$('#ollMsg');m.textContent='Testing…';
+  try{const r=await fetch(ollamaCfg().host.replace(/\/$/,'')+'/api/tags');
+   const j=await r.json();
+   m.textContent='Connected ✓ Models: '+(j.models||[]).map(x=>x.name).join(', ')}
+  catch(e){m.textContent='Cannot reach Ollama: '+e.message+' — check host, Wi-Fi and OLLAMA_ORIGINS'}};
+})();
+const _render5=renderModule;
+renderModule=function(){const P=$('#filmPanel');
+ if(filmModule==='Splitter'){
+  $('#filmCrumb').textContent='Splitter';
+  $$('#filmRail button').forEach(b=>b.classList.toggle('active',b.dataset.module==='Splitter'));
+  P.innerHTML=`<p class="hint">Paste your script or story. The agent splits it into
+   scenes and shots, then loads them into your film.</p>
+   <div class="field"><label>Script / story</label>
+   <textarea id="splitText" rows="10" placeholder="INT. ANCIENT TEMPLE - DAWN&#10;&#10;The hero climbs the wet stone steps as bells ring..."></textarea></div>
+   <div class="row"><button class="cta" id="splitOllama">Split with Ollama agent</button>
+   <button class="pill" id="splitBuiltin">Split built-in (offline)</button>
+   <span class="hint" id="splitMsg"></span></div>
+   <div class="list" id="splitOut" style="margin-top:16px"></div>`;
+  const apply=shots=>{
+   if(!shots.length){$('#splitMsg').textContent='No shots found — add more script';return}
+   film.shots=shots.map(s=>({prompt:s.prompt,strength:.85,motion:s.motion,
+    lighting:s.lighting,ratio:'2.39:1',model:'Seedance 2.5',duration:5,done:false}));
+   selShot=0;saveFilm();syncInspector();
+   $('#splitOut').innerHTML=shots.map((s,i)=>'<div class="list-card"><span class="icon">'+(i+1)+
+    '</span><span><h3>'+esc(s.motion)+' · '+esc(s.lighting)+'</h3><p>'+esc(s.prompt)+'</p></span></div>').join('')+
+    '<button class="cta" id="splitGo" style="margin-top:12px">Open in Storyboard</button>';
+   $('#splitGo').onclick=()=>{filmModule='Storyboard';renderModule()};
+   $('#splitMsg').textContent=shots.length+' shots loaded into your film ✓'};
+  $('#splitBuiltin').onclick=()=>{const t=$('#splitText').value.trim();
+   if(!t){toast('Paste your script first');return}apply(builtinSplit(t))};
+  $('#splitOllama').onclick=async()=>{const t=$('#splitText').value.trim();
+   if(!t){toast('Paste your script first');return}
+   $('#splitMsg').textContent='Ollama agent is splitting…';
+   try{const out=await ollamaChat('Split this script into 6-10 cinematic shots:\n\n'+t.slice(0,6000));
+    apply(parseSplit(out))}
+   catch(e){$('#splitMsg').textContent='Ollama unreachable ('+e.message+') — using built-in splitter';
+    apply(builtinSplit(t))}};
+  return}
+ _render5()};
+MODULES.push('Splitter');
+$('#filmRail').innerHTML=MODULES.map(m=>'<button data-module="'+m+'" class="'+(m===filmModule?'active':'')+'">'+m+'</button>').join('');
+syncInspector();renderModule();
+
 </script>
 </body></html>
