@@ -1720,5 +1720,52 @@ renderModule=function(){_render7();const P=$('#filmPanel');
 })();
 syncInspector();renderModule();
 
+/* v13: REAL free models — Pollinations text agent + image generation (no key, no money).
+   fal.ai remains the premium video engine when a key is saved. */
+async function freeAgent(system,user){
+ const url='https://text.pollinations.ai/'+encodeURIComponent(system+'\n\n'+user)+'?model=openai';
+ const r=await fetch(url);if(!r.ok)throw new Error('Free agent '+r.status);
+ return await r.text()}
+async function realSplit(text){
+ try{const txt=await freeAgent('You are a film script breakdown agent. Reply ONLY with lines: SHOT | camera motion | lighting | visual prompt',
+   'Split into 6-12 cinematic shots:\n\n'+text.slice(0,5000));
+  const shots=parseSplit(txt);if(shots.length)return{shots,via:'real free agent (Pollinations)'}}catch(e){}
+ try{const txt=await ollamaChat(text);const shots=parseSplit(txt);if(shots.length)return{shots,via:'Ollama agent'}}catch(e){}
+ return{shots:builtinSplit(text),via:'built-in engine'}}
+const _splitScriptV13=splitScript;
+splitScript=async function(text,useOllama,msgEl){
+ if(useOllama){const r=await realSplit(text);applySplit(r.shots);
+  if(msgEl)msgEl.textContent=r.shots.length+' shots loaded via '+r.via+'.';return}
+ return _splitScriptV13(text,useOllama,msgEl)};
+/* Image studio: real generation by default */
+const _imgBtn=document.querySelector('#imgGenerate');
+if(_imgBtn){const _old=_imgBtn.onclick;
+ _imgBtn.onclick=async()=>{
+  if(store.get('dk9FalKey'))return _old&&_old();
+  const prompt=(document.querySelector('#imgPrompt')||{}).value||'cinematic temple dawn';
+  const box=document.querySelector('#imgResults');if(!box)return _old&&_old();
+  const card=document.createElement('div');card.className='project';
+  card.innerHTML='<div class="hint">Generating real image (free model)…</div>';box.prepend(card);
+  const seed=Math.floor(Math.random()*99999);
+  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(prompt+', cinematic film still')+
+   '?model=flux&width=768&height=1024&nologo=true&seed='+seed;
+  const img=new Image();img.style.cssText='width:100%;border-radius:12px';
+  img.onload=()=>{card.innerHTML='';card.appendChild(img);
+   const a=document.createElement('a');a.href=url;a.download='director-k-image.jpg';
+   a.textContent='⬇ Download real image';a.style.cssText='display:block;margin-top:8px;color:#c8f31d';
+   card.appendChild(a);saveProject&&saveProject('image',prompt,url)};
+  img.onerror=()=>{card.innerHTML='<div class="hint">Free model busy (1 image / 45s limit). Wait a few seconds and generate again.</div>'};
+  img.src=url}}
+/* Agent view: real text agent for briefs */
+const _agentBtn=document.querySelector('#agentRun');
+if(_agentBtn){const _oldA=_agentBtn.onclick;
+ _agentBtn.onclick=async()=>{
+  const brief=(document.querySelector('#agentBrief')||{}).value||'';
+  if(!brief.trim())return _oldA&&_oldA();
+  const out=document.querySelector('#agentOut')||document.querySelector('#agentBoard');
+  try{const txt=await freeAgent('You are a cinematic director agent. Give a shot-by-shot plan with camera, lighting and prompt per shot.',brief);
+   if(out){out.innerHTML='<div class="hint">Real agent plan:</div><pre style="white-space:pre-wrap">'+esc(txt)+'</pre>'}}
+  catch(e){return _oldA&&_oldA()}}}
+
 </script>
 </body></html>
