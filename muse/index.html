@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muse Video 2 · Director K Studio</title>
+<meta name="theme-color" content="#0a0a0b">
+<script>
+const studioOrigin='https://director-k-studio-gnani.piledferret2048.chatgpt.site';
+if(location.protocol==='file:' || location.hostname.endsWith('.github.io'))location.replace(studioOrigin+'/muse');
+</script>
+<style>
+:root{color-scheme:dark;--acid:#c6f632;--edge:#303035;--panel:#141416;--soft:#acaeb6;--black:#0a0a0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:#f8f8fa;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,a,select,input{touch-action:manipulation}
+button,textarea,input,select{font:inherit;color:inherit}
+button,select,a{cursor:pointer}
+button{border:0;padding:0;background:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+[hidden]{display:none!important}
+header{border-bottom:1px solid #242429;background:#101012}
+nav,main{max-width:1480px;margin:auto;padding:0 clamp(16px,3.6vw,60px)}
+nav,.row,.brand,.pill,.actions{display:flex;align-items:center;gap:10px}
+nav,.row{justify-content:space-between}
+nav{height:72px}
+.brand{font-size:13px;font-weight:850;line-height:1.1;letter-spacing:.05em}
+.brand small{display:block;font-size:10px;letter-spacing:.36em;color:#b7b7bd;margin-top:4px}
+.mark{display:grid;place-items:center;color:#13150c;background:var(--acid);width:36px;height:36px;border-radius:10px}
+.pill{justify-content:center;font-weight:600;font-size:14px;border:1px solid #38383d;border-radius:12px;padding:10px 15px;background:#1b1b1e;min-height:42px}
+.pill:hover,.tag:hover{background:#29292e}
+main{padding-top:26px;padding-bottom:calc(38px + env(safe-area-inset-bottom))}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.045em;line-height:1.2}
+h2,label,summary,.label{font-size:14px;font-weight:650}
+.title{margin-bottom:22px}
+.title span{color:#c1c2c7;font-size:13px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(345px,410px) minmax(0,1fr);gap:22px;align-items:start}
+.editor,.output,dialog{border:1px solid #2b2b30;border-radius:20px;background:var(--panel);padding:20px;min-width:0}
+.editor{display:grid;gap:18px}
+.small,.hint{color:var(--soft);font-size:13px;line-height:1.5;font-weight:400}
+#images{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:8px;margin:10px 0 6px}
+#images>div,#add{border:1px solid var(--edge);border-radius:12px;overflow:hidden;min-width:0}
+#add{min-height:98px;display:grid;place-content:center;gap:2px;background:#191c13;border:1px dashed #637842;font-size:14px;font-weight:600;color:#edf3da}
+#add:hover{border-color:var(--acid)}
+#add:only-child{grid-column:1/-1}
+#add span{font-size:30px;font-weight:400;line-height:1;color:var(--acid)}
+.pic,.tag,.pic img{width:100%;display:block}
+.pic{position:relative}
+.pic img{height:92px;object-fit:contain;background:#09090b}
+.pic b{position:absolute;top:4px;left:4px;padding:2px 6px;font-size:11px;border-radius:5px;background:#000c}
+.tag{font-size:13px;min-height:38px;color:var(--acid)}
+textarea,select,input[type=text]{width:100%;border:1px solid #36363b;background:#0f0f11;padding:12px 13px;border-radius:12px;display:block;font-size:16px;margin-top:8px}
+textarea{resize:vertical;line-height:1.5;min-height:108px}
+textarea::placeholder,input::placeholder{color:#85858e}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:20px;color:#b8b9c2}
+details[open] summary:after{content:'−'}
+summary .small{margin-left:auto}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choices button{border-radius:30px;font-size:14px;border:1px solid #393940;padding:8px 12px}
+.choices [aria-pressed=true]{background:#263018;border-color:#93b83b;color:var(--acid)}
+.duration{border-top:1px solid var(--edge);padding-top:16px}
+output{color:var(--acid);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;height:30px;margin:5px 0 0;accent-color:var(--acid);cursor:pointer}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields label{min-width:0}
+select{appearance:none;background:#101012 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23bbb' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;padding-right:30px}
+.primary{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--acid);color:#0b1100;font-weight:750;border:none;border-radius:13px;min-height:54px;font-size:17px;width:100%}
+.primary:hover{background:#d4ff55}
+button:disabled{opacity:.63;cursor:default}
+#formNote{margin-top:8px;text-align:center}
+.output{position:sticky;top:18px}
+.output h2{font-size:17px;letter-spacing:-.025em}
+#badge{font-size:13px;border-radius:20px;padding:5px 11px;background:#252529;color:#c4c4cc;display:flex;align-items:center;gap:7px}
+#badge:before{content:'';border-radius:50%;width:7px;height:7px;background:currentColor}
+.output[data-mode=running] #badge,.output[data-mode=ready] #badge{color:var(--acid);background:#202817}
+.output[data-mode=error] #badge{color:#ffc193}
+.stage{margin:16px 0;border-radius:13px;overflow:hidden;position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:radial-gradient(ellipse at center,#1a1a1e,#0b0b0d 73%);border:1px solid #28282d;min-height:235px}
+.stage:before{content:'';position:absolute;inset:14px;pointer-events:none;background:linear-gradient(#45454a,#45454a) left top,linear-gradient(#45454a,#45454a) left top,linear-gradient(#45454a,#45454a) right top,linear-gradient(#45454a,#45454a) right top,linear-gradient(#45454a,#45454a) left bottom,linear-gradient(#45454a,#45454a) left bottom,linear-gradient(#45454a,#45454a) right bottom,linear-gradient(#45454a,#45454a) right bottom;background-size:17px 1px,1px 17px;background-repeat:no-repeat}
+#empty{padding:26px;text-align:center;max-width:390px}
+#empty strong{display:block;font-size:18px;letter-spacing:-.02em;margin-bottom:5px}
+#empty p{font-size:14px;color:#acaeb6}
+#reel{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 16px;border-radius:50%;border:1px solid #404046;background:#26262b;color:#ccc}
+.output[data-mode=running] #reel{background:none;border:3px solid #303136;border-top-color:var(--acid);animation:spin .9s linear infinite}
+.output[data-mode=running] #reel svg{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+video{display:block;width:100%;height:100%;max-height:68vh;background:#000;position:relative;object-fit:contain}
+.stage:has(video:not([hidden])){aspect-ratio:auto;min-height:0;background:#000}
+#detail{font-size:14px;color:#bdbdc5;overflow-wrap:anywhere}
+.actions{justify-content:flex-end;flex-wrap:wrap}
+#save{background:var(--acid);color:#101400;border-color:var(--acid)}
+.actions:not(:has(:not([hidden]))){display:none}
+dialog{width:min(94vw,540px);max-height:90dvh;color:white}
+dialog::backdrop{background:#000c;backdrop-filter:blur(5px)}
+dialog img{width:100%;max-height:55dvh;object-fit:contain;margin:14px 0}
+#remove{color:#ffb4a9}
+#confirm p{margin:15px 0 20px;color:#cbcad0}
+#confirm .primary{min-height:44px;width:auto;padding:10px 18px;font-size:15px}
+@media(max-width:820px){
+ nav{height:62px}.grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ main{padding-top:20px}.title{margin-bottom:16px}.title span{font-size:12px}
+ .editor,.output{padding:15px;border-radius:17px}.output{position:static;scroll-margin:14px}
+ .editor{gap:14px}.stage{min-height:200px}.output>.row:last-child{align-items:stretch;flex-direction:column}
+ .actions .pill{flex:1}.fields{gap:8px}.pill{padding:9px 12px}
+}
+</style>
+</head>
+<body>
+<header><nav><div class="brand"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M12 1v22M1 12h22M4 4l16 16M4 20 20 4"/></svg></span><div>DIRECTOR K<small>STUDIO</small></div></div><a class="pill" href="/#film">Film Studio</a></nav></header>
+<main>
+<div class="row title"><h1>Muse Video 2.0</h1><span>720p · 1 clip</span></div>
+<div class="grid">
+<section class="editor" aria-label="Video settings">
+<div><div class="row"><h2>Reference images</h2><span class="small" id="count">0 / 20</span></div>
+<div id="images"><button id="add" disabled><span>+</span>Add images</button></div>
+<input id="files" type="file" multiple accept="image/*" hidden><input id="swap" type="file" accept="image/*" hidden>
+<p id="refHint" class="hint" role="status"></p></div>
+<label>Prompt<textarea id="prompt" rows="5" placeholder="Describe the action. Use @Image1 for your first reference."></textarea></label>
+<details><summary>Camera motion <span class="small" id="move">Optional</span></summary>
+<div class="choices" id="moves"></div><label>Character<input type="text" id="character" placeholder="Name or description (optional)"></label></details>
+<div class="duration"><div class="row"><label for="duration">Duration</label><output id="seconds" for="duration">10s</output></div>
+<input type="range" id="duration" min="4" max="10" value="10" step="1">
+<div class="row small"><span>4s</span><span>10s</span></div></div>
+<div class="fields"><label>Aspect ratio<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>21:9</option></select></label>
+<label>Playback audio<select id="audition"><option>On</option><option>Muted</option></select></label></div>
+<div><button id="generate" class="primary" disabled>Generate video</button><p class="hint" id="formNote" role="status"></p></div>
+</section>
+<section class="output" id="output" aria-label="Video output">
+<div class="row"><h2>Video output</h2><span id="badge">Waiting</span></div>
+<div class="stage">
+<div id="empty" role="status"><span id="reel"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></span>
+<strong id="status">Ready for your shot</strong><p id="message">Your video will play here once generation finishes.</p></div>
+<video id="player" playsinline controls preload="auto" hidden></video>
+</div>
+<div class="row"><p id="detail">Muse Video 2.0 · 720p</p>
+<div class="actions">
+<a class="pill" id="connect" href="/connect" hidden>Connect Muse</a>
+<button id="refresh" class="pill" hidden>Check again</button>
+<a id="save" class="pill" hidden download="Director-K-Muse.mp4">Download MP4</a>
+</div></div>
+</section>
+</div></main>
+<dialog id="photo"><div class="row"><h2 id="imageTitle"></h2><button class="pill" id="close">Close</button></div><img alt="Reference" id="large"><div class="row"><button class="pill" id="replace">Replace</button><button class="pill" id="remove">Remove</button></div></dialog>
+<dialog id="confirm"><h2>Generate this video?</h2><p id="summary"></p><div class="actions"><button id="cancel" class="pill">Cancel</button><button id="submit" class="primary">Generate video</button></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const draftKey='dk16.video',videoRefs=[],maxRefs=20,vp=$('#prompt'),gen=$('#generate'),player=$('#player');
+let readingRefs=true,previewIndex=0,opened,camera='',busy=false,checked=false,connected=false,locked=false,objectURL='',current=null,checking=false;
+const inputs=['duration','ratio','audition','character'];
+const values=()=>({vidModel:'Muse Video 2.0',vidPrompt:vp.value,camera,...Object.fromEntries(inputs.map(k=>[k,$('#'+k).value]))});
+function saveVideoDraft(){
+ try{localStorage.setItem(draftKey,JSON.stringify(values()))}
+ catch{$('#formNote').textContent='This browser cannot save your draft.'}
+}
+function syncVidModel(){
+ $('#seconds').textContent=$('#duration').value+'s';
+ gen.disabled=readingRefs||busy||!checked||locked||checking;
+ gen.textContent=busy?'Generating…':locked?'Test limit reached':readingRefs?'Reading images…':'Generate video';
+}
+const moves=['Slow push in','Orbit','Tracking shot','Crane up','Handheld','Crash zoom','Drone flyover','Static frame'];
+try{
+ const draft=JSON.parse(localStorage.getItem(draftKey)||'{}');
+ vp.value=draft.vidPrompt||'';
+ for(const k of inputs)if(draft[k])$('#'+k).value=draft[k];
+ camera=moves.includes(draft.camera)?draft.camera:'';
+}catch{}
+function selectMove(move){
+ camera=move;
+ $('#move').textContent=move||'Optional';
+ for(const el of $('#moves').children)el.setAttribute('aria-pressed',String(el.textContent===camera));
+}
+for(const move of moves){
+ const b=document.createElement('button');b.textContent=move;
+ b.onclick=()=>{selectMove(camera===move?'':move);saveVideoDraft()};
+ $('#moves').append(b);
+}
+selectMove(camera);
+for(const el of [vp,...inputs.map(k=>$('#'+k))])el.oninput=()=>{
+ syncVidModel();saveVideoDraft();
+ if(el.id==='audition')player.muted=el.value==='Muted';
+};
+function openVault(){
+ if(!opened)opened=new Promise((resolve,reject)=>{
+  const r=indexedDB.open('dk13.media',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('files');
+  r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result)
+ });
+ return opened
+}
+async function fileOp(op,id,blob){
+ const db=await openVault();return new Promise((resolve,reject)=>{
+  const tx=db.transaction('files',op==='get'?'readonly':'readwrite'),os=tx.objectStore('files');
+  const req=op==='put'?os.put(blob,id):os[op](id);
+  tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error)
+ })
+}
+/* Decode one file at a time so slow files never reorder the image tags.
+   Rasterize phone formats and large images before previewing or submitting. */
+async function prepareReference(file){
+ const url=URL.createObjectURL(file),img=new Image();
+ try{
+  try{img.src=url;await img.decode()}catch{img.src=await videoDataURL(file);await img.decode()}
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)throw Error('Invalid dimensions');
+  const scale=Math.min(1,2048/Math.max(w,h));
+  if(scale===1&&/^image\/(png|jpeg|webp)$/.test(file.type)&&file.size<800*1024)return file;
+  const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);
+  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+  return await new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(Error('Conversion failed')),'image/jpeg',.90));
+ }finally{URL.revokeObjectURL(url)}
+}
+function videoDataURL(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(Error('Could not read a reference. Replace it and try again.'));
+  reader.readAsDataURL(blob);
+ });
+}
+function addRefBlob(blob,index=videoRefs.length){
+ if(videoRefs[index])URL.revokeObjectURL(videoRefs[index].url);
+ videoRefs[index]={blob,url:URL.createObjectURL(blob)};
+}
+function drawReferences(note=''){
+ const parent=$('#images'),add=$('#add');
+ parent.replaceChildren(add);
+ videoRefs.forEach(({url},i)=>{
+  const tile=document.createElement('div'),n=i+1;
+  tile.innerHTML=`<button class="pic" aria-label="Preview Image ${n}"><img alt="Image ${n}"><b>Image ${n}</b></button><button class="tag" aria-label="Insert @Image${n}">@Image${n}</button>`;
+  const img=tile.querySelector('img');
+  img.onerror=async()=>{
+   img.onerror=null;
+   try{
+    const fallback=await videoDataURL(videoRefs[i].blob);
+    img.src=fallback;await img.decode();
+   }catch{img.hidden=true;$('#refHint').textContent='Image '+n+' could not load. Tap to replace it with JPEG or PNG.'}
+  };
+  img.src=url;
+  tile.firstChild.onclick=()=>{
+   previewIndex=i;$('#imageTitle').textContent='Image '+n;$('#large').src=img.src;$('#photo').showModal();
+  };
+  tile.lastChild.onclick=()=>{
+   const a=vp.selectionStart,b=vp.selectionEnd;
+   vp.setRangeText((a&&!/\s/.test(vp.value[a-1])?' ':'')+'@Image'+n+' ',a,b,'end');
+   vp.focus();saveVideoDraft();
+  };
+  parent.insertBefore(tile,add);
+ });
+ $('#count').textContent=videoRefs.length+' / '+maxRefs;
+ add.disabled=readingRefs||videoRefs.length>=maxRefs;
+ $('#refHint').textContent=note||(readingRefs?'Reading images…':videoRefs.length?'Tap an image to inspect it or its tag to insert it.':'Optional · Select one or more images in order.');
+ $('#remove').disabled=$('#replace').disabled=readingRefs;
+ syncVidModel();
+}
+async function persistReferences(){
+ try{
+  await fileOp('put',draftKey,videoRefs.map(r=>r.blob));
+  
+ }catch{
+  $('#formNote').textContent='Image storage unavailable. Keep this tab open.';
+  try{await fileOp('delete',draftKey)}catch{}
+ }
+}
+async function readReferences(files,index){
+ if(readingRefs||!files.length)return;
+ readingRefs=true;drawReferences();
+ const messages=[];
+ try{
+  for(const file of files){
+   if(index===undefined&&videoRefs.length>=maxRefs){messages.push('20 image limit reached.');break}
+   try{addRefBlob(await prepareReference(file),index)}
+   catch{messages.push(file.name+' could not be opened. Try JPEG or PNG.')}
+  }
+  await persistReferences();
+ }finally{readingRefs=false;drawReferences(messages.join(' '));saveVideoDraft()}
+}
+$('#add').disabled=true;
+$('#add').onclick=()=>$('#files').click();
+$('#close').onclick=()=>$('#photo').close();
+$('#replace').onclick=()=>$('#swap').click();
+for(const el of [$('#files'),$('#swap')])el.onchange=()=>{
+ const files=[...el.files];el.value='';if(!files.length)return;
+ if(el.id==='swap')$('#photo').close();
+ readReferences(files,el.id==='swap'?previewIndex:undefined);
+};
+$('#remove').onclick=()=>{
+ const n=previewIndex+1;
+ URL.revokeObjectURL(videoRefs.splice(previewIndex,1)[0].url);
+ for(const el of [vp,$('#character')])el.value=el.value.replace(/@Image\s*(\d+)\b/gi,(match,i)=>+i===n?'':+i>n?'@Image'+(i-1):match);
+ $('#photo').close();drawReferences();saveVideoDraft();persistReferences();
+};
+$('#photo').onclose=()=>$('#large').removeAttribute('src');
+$('#images').ondragover=e=>{e.preventDefault();e.currentTarget.classList.add('dragging')};
+$('#images').ondragleave=e=>e.currentTarget.classList.remove('dragging');
+$('#images').ondrop=e=>{e.preventDefault();e.currentTarget.classList.remove('dragging');readReferences([...e.dataTransfer.files])};
+async function restoreReferences(){
+ try{
+  const blobs=await fileOp('get',draftKey);
+  if(Array.isArray(blobs))for(const blob of blobs.slice(0,maxRefs))if(blob instanceof Blob)addRefBlob(blob);
+ }catch{$('#formNote').textContent='Local image storage unavailable.'}
+ finally{readingRefs=false;drawReferences()}
+}
+function composePrompt(settings,move,count){
+ let prompt=settings.vidPrompt.trim();
+ const character=settings.character.trim();
+ if(character&&!prompt.includes(character))prompt+='\nCharacter: '+character;
+ if(move)prompt+='\nCamera: '+move+'.';
+ const tags=new Set();
+ prompt=prompt.replace(/@image\s*(\d+)\b/gi,(_,digits)=>{
+  const n=Number(digits);
+  if(!n||n>count)throw Error('Attach Image '+digits+' or remove its tag.');
+  tags.add(n);return '@Image'+n;
+ });
+ const untagged=[];
+ for(let i=1;i<=count;i++)if(!tags.has(i))untagged.push('@Image'+i);
+ if(untagged.length)prompt+='\nVisual references: '+untagged.join(', ')+'.';
+ return prompt;
+}
+
+function panel(mode,badge,title,message,detail){
+ $('#output').dataset.mode=mode;
+ $('#badge').textContent=badge;
+ $('#status').textContent=title;
+ $('#message').textContent=message;
+ $('#detail').textContent=detail||'Muse Video 2.0 · 720p';
+ $('#empty').hidden=mode==='ready';
+ player.hidden=mode!=='ready';
+ $('#refresh').hidden=mode!=='error';
+ $('#connect').hidden=mode!=='connect';
+ $('#save').hidden=!objectURL;
+}
+function focusOutput(){
+ if(matchMedia('(max-width:820px)').matches)$('#output').scrollIntoView({block:'start',behavior:'smooth'});
+}
+const details=shot=>shot.duration+'s · '+shot.ratio+' · 720p';
+async function call(path,body){
+ const headers={'X-Studio':'video'};
+ if(body)headers['Content-Type']='application/json';
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),120000);
+ try{
+  const res=await fetch(path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,signal:ctrl.signal,cache:'no-store',redirect:'error'});
+  if(!res.ok){
+   const msg=({400:'Review the prompt and references.',413:'Use fewer or smaller reference images.',422:'Review your prompt and images.',429:'Please wait before trying again.',409:'Reconnect Muse before generating.',423:'This test has already started. Check its status.'})[res.status];
+   throw Object.assign(Error(msg||'Check the studio connection.'),{code:res.status});
+  }
+  if(path.endsWith('/content')){
+   const blob=await res.blob();
+   if(!blob.size||!blob.type.startsWith('video/'))throw Error('Could not open the video.');
+   return blob;
+  }
+  return await res.json();
+ }finally{clearTimeout(timer)}
+}
+function connectionNeeded(){
+ connected=false;
+ panel('connect','Connect','Connect Muse to generate','Connect once, then return here to generate your video.','Your draft stays in this browser.');
+}
+async function inspect(){
+ if(busy||checking)return;
+ checking=true;syncVidModel();
+ try{
+  const state=await call('/video-state');
+  checked=true;connected=state.connected;locked=state.used>0;
+  if(!connected){connectionNeeded();return}
+  if(state.clip){
+   current=state.clip;
+   if(!objectURL||player.error)await watch(current);
+  }else if(locked){
+   panel('error','Pending','Checking your submission','The test is reserved. Check again without starting a new video.');
+  }else{
+   panel('idle','Ready','Ready for your shot','Your video will play here once generation finishes.');
+  }
+ }catch{
+  checked=false;
+  panel('error','Offline','Could not reach the studio','Check your connection or reopen the private studio link.');
+ }finally{checking=false;syncVidModel()}
+}
+async function playable(shot){
+ panel('running','Loading','Loading your video','Preparing playback…',details(shot));
+ const blob=await call('/video/'+encodeURIComponent(shot.id)+'/content');
+ if(objectURL)URL.revokeObjectURL(objectURL);
+ objectURL=URL.createObjectURL(blob);
+ $('#save').href=objectURL;$('#save').hidden=false;
+ player.muted=$('#audition').value==='Muted';
+ await new Promise((resolve,reject)=>{
+  const stop=()=>{clearTimeout(timer);player.onloadedmetadata=null;player.onerror=null};
+  const fail=()=>{stop();reject(Error('Playback unavailable'))};
+  const timer=setTimeout(fail,25000);
+  player.onloadedmetadata=()=>{if(!player.videoWidth)return fail();stop();resolve()};
+  player.onerror=fail;player.src=objectURL;player.load();
+ });
+ panel('ready','Ready','','',details(shot));
+ player.onerror=()=>panel('error','Playback','Unable to play this file','Download the MP4 or check again.',details(shot));
+}
+async function watch(shot,status){
+ locked=true;busy=true;syncVidModel();
+ try{
+  for(let count=0;count<121;count++){
+   if(!status)status=(await call('/video/'+encodeURIComponent(shot.id))).status;
+   if(status==='completed'){await playable(shot);return}
+   if(status==='failed'){
+    panel('error','Failed','Generation failed','No video was returned. Checking again will not submit a new request.',details(shot));return
+   }
+   const queued=status==='queued';
+   panel('running',queued?'Queued':'Rendering',queued?'Your shot is queued':'Generating your video','You can reopen this page to return to the same shot.',details(shot));
+   await new Promise(r=>setTimeout(r,10000));status=null;
+  }
+  panel('error','Waiting','Still rendering','Check this shot again later.',details(shot));
+ }catch(err){
+  if(err.code===409){connectionNeeded();return}
+  panel('error','Paused',objectURL?'Unable to play this file':'Status check paused',objectURL?'Download the MP4 or check again.':'Check again to resume this shot. No extra submission is needed.',details(shot));
+ }finally{busy=false;syncVidModel()}
+}
+$('#refresh').onclick=inspect;
+$('#connect').onclick=saveVideoDraft;
+$('#cancel').onclick=()=>$('#confirm').close();
+gen.onclick=()=>{
+ if(busy||locked||checking||readingRefs)return;
+ saveVideoDraft();
+ if(!connected){location.assign('/connect');return}
+ if(!vp.value.trim()){vp.focus();$('#formNote').textContent='Describe your shot first.';return}
+ try{composePrompt(values(),camera,videoRefs.length)}catch(e){$('#formNote').textContent=e.message;vp.focus();return}
+ if(videoRefs.reduce((sum,r)=>sum+r.blob.size,0)>17*1024*1024){$('#formNote').textContent='Use fewer or smaller images.';return}
+ $('#formNote').textContent='';
+ $('#summary').textContent=details(values())+' · '+videoRefs.length+' reference images. This will use your one test clip.';
+ $('#confirm').showModal();
+};
+$('#submit').onclick=async()=>{
+ $('#confirm').close();
+ if(busy||locked||readingRefs||!connected||checking)return;
+ const v=values(),refs=videoRefs.map(x=>x.blob);
+ busy=true;syncVidModel();
+ panel('running','Sending','Sending your shot','Preparing your prompt and references.',details(v));
+ focusOutput();
+ let sent=false;
+ try{
+  const payload={model:'muse-video-2.0',duration:+v.duration,ratio:v.ratio,resolution:'720p',prompt:composePrompt(v,camera,refs.length)};
+  if(refs.length){
+   payload.reference_images=[];
+   for(const blob of refs)payload.reference_images.push({image_url:await videoDataURL(blob)});
+  }
+  sent=true;
+  const result=await call('/video',payload);
+  if(!result.id)throw Error('Missing video');
+  current={id:result.id,duration:v.duration,ratio:v.ratio};
+  await watch(current,result.status);
+ }catch(e){
+  if(e.code===409){connectionNeeded();return}
+  const rejected=[400,413,422,429].includes(e.code);
+  locked=sent&&!rejected;
+  panel('error','Check shot',locked?'Check this submission':'Could not start generation',locked?'Check again to retrieve the current shot before retrying.':e.message,details(v));
+ }finally{busy=false;syncVidModel()}
+};
+window.addEventListener('pageshow',event=>{if(event.persisted)inspect()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!objectURL)inspect()});
+restoreReferences();
+inspect();
+</script>
+</body></html>
