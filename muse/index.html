@@ -106,24 +106,32 @@ dialog img{width:100%;max-height:55dvh;object-fit:contain;margin:14px 0}
  .editor{gap:14px}.stage{min-height:200px}.output>.row:last-child{align-items:stretch;flex-direction:column}
  .actions .pill{flex:1}.fields{gap:8px}.pill{padding:9px 12px}
 }
+#parts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#parts a{flex:1;min-width:120px;font-size:13px;padding:9px}
+#historyLabel{display:block;padding-top:15px;border-top:1px solid var(--edge);margin-top:18px}
+#finish{margin-top:12px;color:var(--acid)}
+#tailField .hint{display:block;margin-top:6px}
+.output{max-height:96dvh;overflow:auto}
+@media(max-width:820px){.output{max-height:none}}
 </style>
 </head>
 <body>
 <header><nav><div class="brand"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M12 1v22M1 12h22M4 4l16 16M4 20 20 4"/></svg></span><div>DIRECTOR K<small>STUDIO</small></div></div><a class="pill" href="/#film">Film Studio</a></nav></header>
 <main>
-<div class="row title"><h1>Muse Video 2.0</h1><span>720p · 1 clip</span></div>
+<div class="row title"><h1>Muse Video 2.0</h1><span>720p · Up to 45s</span></div>
 <div class="grid">
 <section class="editor" aria-label="Video settings">
 <div><div class="row"><h2>Reference images</h2><span class="small" id="count">0 / 20</span></div>
 <div id="images"><button id="add" disabled><span>+</span>Add images</button></div>
 <input id="files" type="file" multiple accept="image/*" hidden><input id="swap" type="file" accept="image/*" hidden>
 <p id="refHint" class="hint" role="status"></p></div>
-<label>Prompt<textarea id="prompt" rows="5" placeholder="Describe the action. Use @Image1 for your first reference."></textarea></label>
+<label><span id="opening">Prompt</span><textarea id="prompt" rows="5" placeholder="Describe the action. Use @Image1 for your first reference."></textarea></label>
+<label id="tailField" hidden><span id="tailTitle"></span><textarea id="tail" rows="3" placeholder="Optional. Describe what happens next or leave blank to continue the action."></textarea><span class="hint">The next shot starts from the last frame of the opening. Both parts are joined for playback.</span></label>
 <details><summary>Camera motion <span class="small" id="move">Optional</span></summary>
 <div class="choices" id="moves"></div><label>Character<input type="text" id="character" placeholder="Name or description (optional)"></label></details>
 <div class="duration"><div class="row"><label for="duration">Duration</label><output id="seconds" for="duration">10s</output></div>
-<input type="range" id="duration" min="4" max="10" value="10" step="1">
-<div class="row small"><span>4s</span><span>10s</span></div></div>
+<input type="range" id="duration" min="4" max="45" value="10" step="1">
+<div class="row small"><span>4s</span><span>45s</span></div></div>
 <div class="fields"><label>Aspect ratio<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>21:9</option></select></label>
 <label>Playback audio<select id="audition"><option>On</option><option>Muted</option></select></label></div>
 <div><button id="generate" class="primary" disabled>Generate video</button><p class="hint" id="formNote" role="status"></p></div>
@@ -141,6 +149,9 @@ dialog img{width:100%;max-height:55dvh;object-fit:contain;margin:14px 0}
 <button id="refresh" class="pill" hidden>Check again</button>
 <a id="save" class="pill" hidden download="Director-K-Muse.mp4">Download MP4</a>
 </div></div>
+<div id="parts" hidden><a class="pill" id="part1" download="Opening.mp4">Opening MP4</a><a class="pill" id="part2" download="Continuation.mp4">Continuation MP4</a></div>
+<button id="finish" class="pill" hidden>Finish video</button>
+<label id="historyLabel" hidden>Recent videos<select id="recent"></select></label>
 </section>
 </div></main>
 <dialog id="photo"><div class="row"><h2 id="imageTitle"></h2><button class="pill" id="close">Close</button></div><img alt="Reference" id="large"><div class="row"><button class="pill" id="replace">Replace</button><button class="pill" id="remove">Remove</button></div></dialog>
@@ -149,17 +160,23 @@ dialog img{width:100%;max-height:55dvh;object-fit:contain;margin:14px 0}
 'use strict';
 const $=s=>document.querySelector(s);
 const draftKey='dk16.video',videoRefs=[],maxRefs=20,vp=$('#prompt'),gen=$('#generate'),player=$('#player');
-let readingRefs=true,previewIndex=0,opened,camera='',busy=false,checked=false,connected=false,locked=false,objectURL='',current=null,checking=false;
-const inputs=['duration','ratio','audition','character'];
+let readingRefs=true,previewIndex=0,opened,camera='',busy=false,checked=false,connected=false,objectURL='',current=null,checking=false;
+const inputs=['tail','duration','ratio','audition','character'];
 const values=()=>({vidModel:'Muse Video 2.0',vidPrompt:vp.value,camera,...Object.fromEntries(inputs.map(k=>[k,$('#'+k).value]))});
 function saveVideoDraft(){
  try{localStorage.setItem(draftKey,JSON.stringify(values()))}
  catch{$('#formNote').textContent='This browser cannot save your draft.'}
 }
 function syncVidModel(){
- $('#seconds').textContent=$('#duration').value+'s';
- gen.disabled=readingRefs||busy||!checked||locked||checking;
- gen.textContent=busy?'Generating…':locked?'Test limit reached':readingRefs?'Reading images…':'Generate video';
+ const seconds=+$('#duration').value;
+ $('#seconds').textContent=seconds+'s';
+ $('#tailField').hidden=seconds<=30;
+ $('#opening').textContent=seconds>30?'Opening · 0–15s':'Prompt';
+ $('#tailTitle').textContent='Continuation · 15–'+seconds+'s';
+ $('#recent').disabled=busy||checking;
+ $('#finish').disabled=busy||checking||readingRefs;
+ gen.disabled=readingRefs||busy||!checked||checking;
+ gen.textContent=busy?'Generating…':readingRefs?'Reading images…':'Generate video';
 }
 const moves=['Slow push in','Orbit','Tracking shot','Crane up','Handheld','Crash zoom','Drone flyover','Static frame'];
 try{
@@ -289,7 +306,7 @@ for(const el of [$('#files'),$('#swap')])el.onchange=()=>{
 $('#remove').onclick=()=>{
  const n=previewIndex+1;
  URL.revokeObjectURL(videoRefs.splice(previewIndex,1)[0].url);
- for(const el of [vp,$('#character')])el.value=el.value.replace(/@Image\s*(\d+)\b/gi,(match,i)=>+i===n?'':+i>n?'@Image'+(i-1):match);
+ for(const el of [vp,$('#character'),$('#tail')])el.value=el.value.replace(/@Image\s*(\d+)\b/gi,(match,i)=>+i===n?'':+i>n?'@Image'+(i-1):match);
  $('#photo').close();drawReferences();saveVideoDraft();persistReferences();
 };
 $('#photo').onclose=()=>$('#large').removeAttribute('src');
@@ -335,7 +352,7 @@ function panel(mode,badge,title,message,detail){
 function focusOutput(){
  if(matchMedia('(max-width:820px)').matches)$('#output').scrollIntoView({block:'start',behavior:'smooth'});
 }
-const details=shot=>shot.duration+'s · '+shot.ratio+' · 720p';
+const details=shot=>(+shot.duration+(shot.parent?15:0))+'s · '+shot.ratio+' · 720p';
 async function call(path,body){
  const headers={'X-Studio':'video'};
  if(body)headers['Content-Type']='application/json';
@@ -343,7 +360,7 @@ async function call(path,body){
  try{
   const res=await fetch(path,{headers,method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,signal:ctrl.signal,cache:'no-store',redirect:'error'});
   if(!res.ok){
-   const msg=({400:'Review the prompt and references.',413:'Use fewer or smaller reference images.',422:'Review your prompt and images.',429:'Please wait before trying again.',409:'Reconnect Muse before generating.',423:'This test has already started. Check its status.'})[res.status];
+   const msg=({400:'Review the prompt and references.',413:'Use fewer or smaller reference images.',422:'Review your prompt and images.',429:'Please wait before trying again.',409:'Reconnect Muse before generating.',423:'There is a submission in progress. Check again before retrying.'})[res.status];
    throw Object.assign(Error(msg||'Check the studio connection.'),{code:res.status});
   }
   if(path.endsWith('/content')){
@@ -358,30 +375,42 @@ function connectionNeeded(){
  connected=false;
  panel('connect','Connect','Connect Muse to generate','Connect once, then return here to generate your video.','Your draft stays in this browser.');
 }
+let clips=[],pendingAction=null,partURLs=[];
+function recent(){
+ const list=clips.slice().reverse();
+ const menu=$('#recent');
+ menu.replaceChildren(...list.map((c,i)=>new Option(
+  (i===0?'Latest':('Video '+(list.length-i)))+' · '+details(c)+(c.total?' · Opening':''),c.id)));
+ $('#historyLabel').hidden=list.length<2;
+ if(current)menu.value=current.id;
+}
+function clearOutput(){
+ player.onerror=null;player.onloadedmetadata=null;
+ player.pause();player.removeAttribute('src');player.load();
+ for(const url of [objectURL,...partURLs])if(url)URL.revokeObjectURL(url);
+ objectURL='';partURLs=[];
+ $('#parts').hidden=$('#finish').hidden=$('#save').hidden=true;
+}
 async function inspect(){
  if(busy||checking)return;
  checking=true;syncVidModel();
  try{
   const state=await call('/video-state');
-  checked=true;connected=state.connected;locked=state.used>0;
+  checked=true;connected=state.connected;
   if(!connected){connectionNeeded();return}
-  if(state.clip){
-   current=state.clip;
-   if(!objectURL||player.error)await watch(current);
-  }else if(locked){
-   panel('error','Pending','Checking your submission','The test is reserved. Check again without starting a new video.');
-  }else{
-   panel('idle','Ready','Ready for your shot','Your video will play here once generation finishes.');
-  }
+  clips=state.clips||[];
+  recent();
+  if(state.pending){
+   panel('error','Pending','Submission unconfirmed','Check again before starting another video. The last request may already have been accepted.');
+  }else if(state.clip){
+   await showShot(state.clip);
+  }else panel('idle','Ready','Ready for your shot','Your video will play here once generation finishes.');
  }catch{
   checked=false;
   panel('error','Offline','Could not reach the studio','Check your connection or reopen the private studio link.');
  }finally{checking=false;syncVidModel()}
 }
-async function playable(shot){
- panel('running','Loading','Loading your video','Preparing playback…',details(shot));
- const blob=await call('/video/'+encodeURIComponent(shot.id)+'/content');
- if(objectURL)URL.revokeObjectURL(objectURL);
+async function play(blob,shot){
  objectURL=URL.createObjectURL(blob);
  $('#save').href=objectURL;$('#save').hidden=false;
  player.muted=$('#audition').value==='Muted';
@@ -395,63 +424,116 @@ async function playable(shot){
  panel('ready','Ready','','',details(shot));
  player.onerror=()=>panel('error','Playback','Unable to play this file','Download the MP4 or check again.',details(shot));
 }
-async function watch(shot,status){
- locked=true;busy=true;syncVidModel();
- try{
-  for(let count=0;count<121;count++){
-   if(!status)status=(await call('/video/'+encodeURIComponent(shot.id))).status;
-   if(status==='completed'){await playable(shot);return}
-   if(status==='failed'){
-    panel('error','Failed','Generation failed','No video was returned. Checking again will not submit a new request.',details(shot));return
-   }
-   const queued=status==='queued';
-   panel('running',queued?'Queued':'Rendering',queued?'Your shot is queued':'Generating your video','You can reopen this page to return to the same shot.',details(shot));
-   await new Promise(r=>setTimeout(r,10000));status=null;
+async function playable(shot){
+ panel('running','Loading','Loading your video','Preparing playback…',details(shot));
+ const fetchPart=id=>call('/video/'+encodeURIComponent(id)+'/content');
+ if(!shot.parent){
+  await play(await fetchPart(shot.id),shot);
+  if(shot.total&&!clips.some(c=>c.parent===shot.id)){
+   $('#finish').hidden=false;
+   $('#finish').textContent='Continue to '+shot.total+'s';
   }
-  panel('error','Waiting','Still rendering','Check this shot again later.',details(shot));
- }catch(err){
-  if(err.code===409){connectionNeeded();return}
-  panel('error','Paused',objectURL?'Unable to play this file':'Status check paused',objectURL?'Download the MP4 or check again.':'Check again to resume this shot. No extra submission is needed.',details(shot));
- }finally{busy=false;syncVidModel()}
+  return;
+ }
+ const parts=await Promise.all([fetchPart(shot.parent),fetchPart(shot.id)]);
+ partURLs=parts.map(part=>URL.createObjectURL(part));
+ $('#part1').href=partURLs[0];$('#part2').href=partURLs[1];$('#parts').hidden=false;
+ panel('running','Joining','Joining both shots','Keep this tab open while the MP4 is assembled.',details(shot));
+ const {join}=await import('/join.js');
+ await play(await join(parts),shot);
 }
-$('#refresh').onclick=inspect;
+async function waitForShot(shot,status){
+ const part=shot.parent?'Continuation':shot.total?'Opening':'Video';
+ for(let n=0;n<121;n++){
+  if(!status)status=(await call('/video/'+encodeURIComponent(shot.id))).status;
+  if(status==='completed')return;
+  if(status==='failed')throw Error('The render failed. Review the prompt and references.');
+  const queued=status==='queued';
+  panel('running',queued?'Queued':'Rendering',part+(queued?' queued':' rendering'),shot.total?'Keep this page open to start the continuation automatically.':'You can return to the same shot by reopening this page.',details(shot));
+  await new Promise(r=>setTimeout(r,10000));status=null;
+ }
+ throw Error('Still rendering. Check the video again in a few minutes.');
+}
+function report(err){
+ if(err.code===409){connectionNeeded();return}
+ if(partURLs.length){
+  panel('error','Parts ready','Could not join the clips','Both MP4 files are available below. You can retry without generating again.');return;
+ }
+ panel('error','Check video',objectURL?'Unable to play this file':'Check the current shot',
+  objectURL?'Download the MP4 or try again.':err.name==='AbortError'||err instanceof TypeError?'The connection was interrupted. Check the current shot before submitting again.':err.message);
+}
+async function showShot(shot){
+ if(busy||!shot)return;
+ busy=true;current=shot;clearOutput();recent();syncVidModel();
+ panel('running','Checking','Checking this shot','Retrieving the current generation.',details(shot));
+ try{await waitForShot(shot);await playable(shot)}
+ catch(e){report(e)}
+ finally{busy=false;syncVidModel()}
+}
+$('#recent').onchange=e=>showShot(clips.find(c=>c.id===e.target.value));
+$('#refresh').onclick=()=>{if(current&&!objectURL&&current.id===$('#recent').value&&$('#badge').textContent!=='Pending')showShot(current);else inspect()};
 $('#connect').onclick=saveVideoDraft;
 $('#cancel').onclick=()=>$('#confirm').close();
-gen.onclick=()=>{
- if(busy||locked||checking||readingRefs)return;
+function review(base){
+ if(busy||checking||readingRefs)return;
  saveVideoDraft();
  if(!connected){location.assign('/connect');return}
- if(!vp.value.trim()){vp.focus();$('#formNote').textContent='Describe your shot first.';return}
- try{composePrompt(values(),camera,videoRefs.length)}catch(e){$('#formNote').textContent=e.message;vp.focus();return}
- if(videoRefs.reduce((sum,r)=>sum+r.blob.size,0)>17*1024*1024){$('#formNote').textContent='Use fewer or smaller images.';return}
+ if(!base&&!vp.value.trim()){vp.focus();$('#formNote').textContent='Describe your shot first.';return}
+ const v=values(),total=base?base.total:+v.duration;
+ if(base)v.ratio=base.ratio;
+ const refs=videoRefs.map(r=>r.blob);
+ let opening='',ending='';
+ try{
+  if(!base)opening=composePrompt(v,camera,refs.length);
+  if(total>30){
+   const next=v.tail.trim()||'Continue the action naturally, preserving the subjects, setting, lighting and direction of movement. Bring the action to a clear ending.';
+   ending=composePrompt({...v,vidPrompt:'Continue from the final frame of the previous video. '+next},'',refs.length);
+  }
+ }catch(e){$('#formNote').textContent=e.message;return}
+ if(refs.reduce((sum,blob)=>sum+blob.size,0)>17*1024*1024){$('#formNote').textContent='Use fewer or smaller images.';return}
  $('#formNote').textContent='';
- $('#summary').textContent=details(values())+' · '+videoRefs.length+' reference images. This will use your one test clip.';
+ pendingAction={base,opening,ending,refs,total,ratio:v.ratio};
+ $('#summary').textContent=total+'s · '+v.ratio+' · 720p · '+refs.length+' reference images. '+
+  (base?'Generate the remaining '+(total-15)+' seconds from the saved opening.':total>30?
+   'This starts two Muse generations in sequence. A 15-second opening and a '+(total-15)+'-second continuation will be joined into one video. Keep this tab open for both parts.':
+   'This starts one Muse generation.');
  $('#confirm').showModal();
-};
+}
+gen.onclick=()=>review(null);
+$('#finish').onclick=()=>review(current);
 $('#submit').onclick=async()=>{
  $('#confirm').close();
- if(busy||locked||readingRefs||!connected||checking)return;
- const v=values(),refs=videoRefs.map(x=>x.blob);
- busy=true;syncVidModel();
- panel('running','Sending','Sending your shot','Preparing your prompt and references.',details(v));
+ if(busy||readingRefs||!connected||checking||!pendingAction)return;
+ const {base,opening,ending,refs,total,ratio}=pendingAction;
+ pendingAction=null;busy=true;syncVidModel();clearOutput();
+ panel('running','Sending','Sending your shot','Preparing your prompt and references.',details({duration:total,ratio}));
  focusOutput();
- let sent=false;
+ let submitting=false;
  try{
-  const payload={model:'muse-video-2.0',duration:+v.duration,ratio:v.ratio,resolution:'720p',prompt:composePrompt(v,camera,refs.length)};
+  const request={model:'muse-video-2.0',ratio,resolution:'720p'};
   if(refs.length){
-   payload.reference_images=[];
-   for(const blob of refs)payload.reference_images.push({image_url:await videoDataURL(blob)});
+   request.reference_images=[];
+   for(const blob of refs)request.reference_images.push({image_url:await videoDataURL(blob)});
   }
-  sent=true;
-  const result=await call('/video',payload);
-  if(!result.id)throw Error('Missing video');
-  current={id:result.id,duration:v.duration,ratio:v.ratio};
-  await watch(current,result.status);
+  async function submit(spec){
+   submitting=true;
+   const result=await call('/video',{...request,...spec,requestId:crypto.randomUUID()});
+   if(!result.id)throw Error('No video ID returned. Check again before submitting.');
+   submitting=false;
+   const {duration,parent,total}=spec;
+   current={id:result.id,ratio,duration,parent,total};
+   clips.push(current);recent();
+   await waitForShot(current,result.status);
+  }
+  if(!base)await submit({duration:total>30?15:total,prompt:opening,total:total>30?total:undefined});
+  if(total>30){
+   panel('running','Continuing','Starting the next shot','Continuing from the last frame.',details({duration:total,ratio}));
+   await submit({duration:total-15,prompt:ending,parent:base?base.id:current.id});
+  }
+  await playable(current);
  }catch(e){
-  if(e.code===409){connectionNeeded();return}
-  const rejected=[400,413,422,429].includes(e.code);
-  locked=sent&&!rejected;
-  panel('error','Check shot',locked?'Check this submission':'Could not start generation',locked?'Check again to retrieve the current shot before retrying.':e.message,details(v));
+  if(submitting)current=null;
+  report(e);
  }finally{busy=false;syncVidModel()}
 };
 window.addEventListener('pageshow',event=>{if(event.persisted)inspect()});
